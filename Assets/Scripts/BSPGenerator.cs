@@ -37,6 +37,8 @@ public class BSPGenerator : MonoBehaviour {
     [Min(0.01f)] public float wallThickness = 0.2f;
     public Vector2 openingSize = new Vector2(2f, 2f);
     public float probCenterOpening = 0.5f;
+    // Generation tries placing objects by cell
+    public float placeCellSize = 3f;
     
     [Header("Ramps")]
     public float rampLength = 2f;
@@ -66,13 +68,13 @@ public class BSPGenerator : MonoBehaviour {
 
     [Header("Puzzle Stand")]
     public GameObject puzzlePrefab;
+    public GameObject turretPrefab;
 
     [Serializable]
     public class Region {
         public int Ind;
         [Header("Local Bounds")]
-        public Vector3 Min;
-        public Vector3 Max;
+        public Vector3 Min, Max, MinExt, MaxExt, MinInt, MaxInt;
         [Header("Room Materials")]
         public Material FloorMat;
         public Material WallMat;
@@ -83,10 +85,15 @@ public class BSPGenerator : MonoBehaviour {
         // Puzzle activator for this room
         public PuzzleActivator Puzzle;
 
-        public Region(Vector3 min, Vector3 max) {
+        public Region(Vector3 min, Vector3 max, float shrinkageBorder, float wallThickness) {
             Ind = -1;
             Min = min;
             Max = max;
+            MinExt = min + shrinkageBorder * Vector3.one;
+            MaxExt = max - shrinkageBorder * Vector3.one;
+            MinInt = min + wallThickness * Vector3.one;
+            MaxInt = max - wallThickness * Vector3.one;
+            
             FloorMat = new Material(Shader.Find("Standard"));
             WallMat = new Material(Shader.Find("Standard"));
             MinFaces = new List<Face>();
@@ -106,13 +113,16 @@ public class BSPGenerator : MonoBehaviour {
         public int Dir; // Either -1 or +1
         public float PlaneCoordinate;
         public List<Edge> Edges;
-
+        // Rectangle areas that are covered on the face. Tracked to prevent generating overlapping structures
+        public List<Rect> Covered;
+        
         public Face(int region, int axis, float planeCoordinate, int dir) {
             Region = region;
             Axis = axis;
             PlaneCoordinate = planeCoordinate;
             Dir = dir;
             Edges = new List<Edge>();
+            Covered = new List<Rect>();
         }
     }
 
@@ -174,22 +184,24 @@ public class BSPGenerator : MonoBehaviour {
 
     public void Generate() {
         // Use BSP to generate irregularly shaped rectangular rooms
-        SplitRecursively(new Region(boundsMin, boundsMax));
+        SplitRecursively(new Region(boundsMin, boundsMax, shrinkageBorder, wallThickness));
         regionCount = leafRegions.Count;
 
         removed = new List<bool>();
         for (int i = 0; i < regionCount; i++) {
             removed.Add(false);
         }
-        // Create graph, where edges connect rooms that share a face
-        BuildAdjacencyGraph();
-
+        
         // Hollow out center and remove outer ring or regions
         Vector3 outerMin = boundsMin + (boundsMax - boundsMin) * outerRemoveBorder;
         Vector3 outerMax = boundsMin + (boundsMax - boundsMin) * (1 - outerRemoveBorder);
         Vector3 innerMin = boundsMin + (boundsMax - boundsMin) * innerRemoveBorder;
         Vector3 innerMax = boundsMin + (boundsMax - boundsMin) * (1 - innerRemoveBorder);
         RemoveRegionsRing(outerMin, outerMax, innerMin, innerMax);
+
+        CreateFaces();
+        // Create graph, where edges connect rooms that share a face
+        BuildAdjacencyGraph();
 
         // Generate rooms forming the labryinth
         GenerateRooms();
@@ -254,35 +266,6 @@ public class BSPGenerator : MonoBehaviour {
         for (int i = 0; i < regionCount; i++) {
             if (IsInsideBounds(leafRegions[i].Center, innerMin, innerMax) || !IsInsideBounds(leafRegions[i].Center, outerMin, outerMax)) {
                 removed[i] = true;
-            }
-        }
-        CompressGraph();
-    }
-
-    // Remove subset of rooms while keeping labryinth connected
-    private void RemoveRegionsRandom() {
-        // Generate random permutation for order to attempt removals
-        int[] p = new int[regionCount];
-        for (int i = 0; i < regionCount; i++) {
-            p[i] = i;
-        }
-        for (int i = regionCount - 1; i > 0; i--) {
-            int j = layoutRandom.Next(i + 1); // Random integer in [0, i]
-            (p[i], p[j]) = (p[j], p[i]);
-        }
-
-        int removedCnt = 0;
-        for (int i = 0; i < regionCount; i++) {
-            if (removedCnt > removePercent * regionCount) {
-                break;
-            }
-            // Attempt removal, then check if it disconnects graph
-            removed[p[i]] = true;
-            if (!IsConnected()) {
-                // Don't remove if it disconnects
-                removed[p[i]] = false;
-            } else {
-                removedCnt++;
             }
         }
         CompressGraph();
@@ -378,7 +361,9 @@ public class BSPGenerator : MonoBehaviour {
             // Randomly pick floor and wall materials
             region.FloorMat = floorMaterials[layoutRandom.Next(floorMaterials.Count)];
             region.WallMat = wallMaterials[layoutRandom.Next(wallMaterials.Count)];
+            region.Ind = leafRegions.Count;
             leafRegions.Add(region);
+            roomAdjacency.Add(new List<(int, int)>());
             return;
         }
         Split(region, available[layoutRandom.Next(available.Count)], out Region first, out Region second);
@@ -405,8 +390,8 @@ public class BSPGenerator : MonoBehaviour {
         firstMax[i] = splitPosition;
         secondMin[i] = splitPosition;
 
-        first = new Region(min, firstMax);
-        second = new Region(secondMin, max);
+        first = new Region(min, firstMax, shrinkageBorder, wallThickness);
+        second = new Region(secondMin, max, shrinkageBorder, wallThickness);
     }
 
     // Returns the two axes lying in a face, in ascending order.
@@ -421,9 +406,6 @@ public class BSPGenerator : MonoBehaviour {
 
     // Create graph where each region is a node, and edges connect regions that touch on a face
     private void BuildAdjacencyGraph() {
-        for (int i = 0; i < regionCount; i++) {
-            roomAdjacency.Add(new List<(int, int)>());
-        }
         for (int i = 0; i < leafRegions.Count; i++) {
             for (int j = i + 1; j < leafRegions.Count; j++) {
                 if (TryCreateEdge(i, j, out Edge edge)) {
@@ -431,6 +413,39 @@ public class BSPGenerator : MonoBehaviour {
                     roomAdjacency[j].Add((i, edges.Count));
                     edges.Add(edge);
                 }
+            }
+        }
+    }
+
+    private void GenPlacementLocs(float uMin, float uMax, float vMin, float vMax, List<(float, float)> locs) {
+        // Generate positions spaced out by placeCellSize
+        int uCnt = Mathf.FloorToInt((uMax - uMin) / placeCellSize);
+        int vCnt = Mathf.FloorToInt((vMax - vMin) / placeCellSize);
+        for (int i = 1; i < uCnt; i++) {
+            for (int j = 1; j < vCnt; j++) {
+                locs.Add((i * placeCellSize + uMin, j * placeCellSize + vMin));
+            }
+        }
+    }
+
+    private void ShuffleLocs(List<(float, float)> locs) {
+        // Shuffle randomly
+        for (int i = 1; i < locs.Count; i++) {
+            int j = layoutRandom.Next(i + 1); // Random integer in [0, i]
+            (locs[i], locs[j]) = (locs[j], locs[i]);
+        }
+    }
+
+    // Create Face objects for each room
+    private void CreateFaces() {
+        for (int i = 0; i < leafRegions.Count; i++) {
+            Region region = leafRegions[i];
+            for (int axis = 0; axis < 3; axis++) {
+                // Create Face objects for each region
+                Face minFace = new Face(i, axis, region.Min[axis], -1);
+                Face maxFace = new Face(i, axis, region.Max[axis], 1);
+                region.MinFaces.Add(minFace);
+                region.MaxFaces.Add(maxFace);
             }
         }
     }
@@ -450,15 +465,17 @@ public class BSPGenerator : MonoBehaviour {
 
             if (!aBeforeB && !bBeforeA) continue;
 
+            Face aFace = (aBeforeB ? a.MaxFaces[axis] : a.MinFaces[axis]);
+            Face bFace = (aBeforeB ? b.MinFaces[axis] : b.MaxFaces[axis]);
+
             float plane = aBeforeB ? (a.Max[axis] + b.Min[axis]) * 0.5f : (b.Max[axis] + a.Min[axis]) * 0.5f;
             GetFaceAxes(axis, out int u, out int v);
 
-            // Need to account for shrinkage border and wall thickness to get interior face regions.
-            // Note that Region min/max are BSP cutting planes.    
-            float uMin = Mathf.Max(a.Min[u], b.Min[u]) + shrinkageBorder + wallThickness;
-            float uMax = Mathf.Min(a.Max[u], b.Max[u]) - shrinkageBorder - wallThickness;
-            float vMin = Mathf.Max(a.Min[v], b.Min[v]) + shrinkageBorder + wallThickness;
-            float vMax = Mathf.Min(a.Max[v], b.Max[v]) - shrinkageBorder - wallThickness;
+            // Need to account for shrinkage border and wall thickness by using interior face regions.
+            float uMin = Mathf.Max(a.MinInt[u], b.MinInt[u]);
+            float uMax = Mathf.Min(a.MaxInt[u], b.MaxInt[u]);
+            float vMin = Mathf.Max(a.MinInt[v], b.MinInt[v]);
+            float vMax = Mathf.Min(a.MaxInt[v], b.MaxInt[v]);
 
             if (uMax - uMin < minFaceOverlap || vMax - vMin < minFaceOverlap) {
                 continue;
@@ -491,23 +508,18 @@ public class BSPGenerator : MonoBehaviour {
             }
             openingMax[u] = openingMin[u] + holeU;
             openingMax[v] = openingMin[v] + holeV;
+            
+            Rect rect = new Rect(openingMin[u], openingMin[v], holeU, holeV);
+            aFace.Covered.Add(rect);
+            bFace.Covered.Add(rect);
 
             edge = new Edge(indexA, indexB, axis, plane, overlapMin, overlapMax, openingMin, openingMax);
+            aFace.Edges.Add(edge);
+            bFace.Edges.Add(edge);
             return true;
         }
 
         return false;
-    }
-    
-    // Find all edges that connect to a face of a region.
-    private void AddFaceEdges(Face face) {
-        for (int i = 0; i < roomAdjacency[face.Region].Count; i++) {
-            Edge edge = edges[roomAdjacency[face.Region][i].Item2];
-            if (edge.Axis != face.Axis) continue;
-            if (ApproximatelyEqual(edge.PlaneCoordinate, face.PlaneCoordinate, adjacencyEpsilon)) {
-                face.Edges.Add(edge);
-            }
-        }
     }
 
     // Checks if face is adjacent to outside / central room. Generates opening with certain probability.
@@ -516,22 +528,18 @@ public class BSPGenerator : MonoBehaviour {
             GetFaceAxes(face.Axis, out int u, out int v);
             Region region = leafRegions[face.Region];
             
-            // The min and max for each region represents the interior volume for the region.
-            Vector3 roomMin = region.Min + Vector3.one * (wallThickness + shrinkageBorder);
-            Vector3 roomMax = region.Max - Vector3.one * (wallThickness + shrinkageBorder);
-
-            Vector3 center = (roomMin + roomMax) * 0.5f;
-            Vector3 openingMin = center;
-            Vector3 openingMax = center;
+            Vector3 openingMin = region.Center;
+            Vector3 openingMax = region.Center;
             openingMin[u] -= openingSize[0] * 0.5f;
             openingMin[v] -= openingSize[1] * 0.5f;
             openingMax[u] = openingMin[u] + openingSize[0];
             openingMax[v] = openingMin[v] + openingSize[1];
 
-            Edge edge = new Edge(face.Region, -1, face.Axis, face.PlaneCoordinate, roomMin, roomMax, openingMin, openingMax); 
+            Edge edge = new Edge(face.Region, -1, face.Axis, face.PlaneCoordinate, region.MinInt, region.MaxInt, openingMin, openingMax); 
             roomAdjacency[face.Region].Add((face.Region, edges.Count));  
             edges.Add(edge);
             face.Edges.Add(edge);
+            face.Covered.Add(new Rect(openingMin[u], openingMin[v], openingMax[u] - openingMin[u], openingMax[v] - openingMin[v]));
         }
     }
 
@@ -544,49 +552,65 @@ public class BSPGenerator : MonoBehaviour {
         for (int i = 0; i < leafRegions.Count; i++) {
             Region region = leafRegions[i];
             for (int axis = 0; axis < 3; axis++) {
-                // Create Face objects for each region
-                Face minFace = new Face(i, axis, region.Min[axis], -1);
-                Face maxFace = new Face(i, axis, region.Max[axis], 1);
-                region.MinFaces.Add(minFace);
-                region.MaxFaces.Add(maxFace);
-                AddFaceEdges(minFace);
-                AddFaceEdges(maxFace);
-                GenerateBorderOpening(minFace);
-                GenerateBorderOpening(maxFace);
+                // Potentially generate opening to outside / central room for each face
+                GenerateBorderOpening(region.MinFaces[axis]);
+                GenerateBorderOpening(region.MaxFaces[axis]);
 
-                // Draw faces
-                DrawRoomFace(minFace);
-                DrawRoomFace(maxFace);
+                // Generate room faces
+                GenerateRoomFace(region.MinFaces[axis]);
+                GenerateRoomFace(region.MaxFaces[axis]);
             }
-            GenerateRoomLight(i);
+            GenerateRoomObstacles(region);
         }
     }
 
-    private void GenerateRoomLight(int regionIndex) {
-        Region region = leafRegions[regionIndex];
-
-        // Room light for ceiling
-        GameObject roomLight = Instantiate(roomLightPrefab);
-        roomLight.transform.SetParent(generatedRoot, false);
-
-        Vector3 lightPos = region.Center;
-        lightPos.y = region.Max.y - shrinkageBorder - wallThickness - 0.5f;
-        roomLight.transform.localPosition = lightPos;
+    private void GetFaceInterior(Face face, out float uMin, out float uMax, out float vMin, out float vMax) {
+        Region region = leafRegions[face.Region];
+        GetFaceAxes(face.Axis, out int u, out int v);
+        uMin = region.MinInt[u];
+        uMax = region.MaxInt[u];
+        vMin = region.MinInt[v];
+        vMax = region.MaxInt[v];
     }
 
-    private void DrawRoomFace(Face face) {
+    // Finds a place to place an object with dims uLen x vLen on face
+    private Vector2 PlaceObjOnFace(Face face, float uLen, float vLen, out bool success) {
+        List<(float, float)> locs = new List<(float, float)>();
+        GetFaceInterior(face, out float uMin, out float uMax, out float vMin, out float vMax);
+        GenPlacementLocs(uMin, uMax, vMin, vMax, locs);
+        ShuffleLocs(locs);
+        foreach ((float uPlace, float vPlace) in locs) {
+            Rect rect = new Rect(uPlace - uLen * 0.5f, vPlace - vLen * 0.5f, uLen, vLen);
+            if (CheckAddPlacement(face, rect)) {
+                success = true;
+                return new Vector2(uPlace, vPlace);
+            }
+        }
+        success = false;
+        return new Vector2(0f, 0f);
+    }
+
+    // Checks if placement doesn't overlap with existing objects on face
+    private bool CheckAddPlacement(Face face, Rect add) {
+        foreach (Rect rect in face.Covered) {
+            if (rect.Overlaps(add)) {
+                return false;
+            }
+        }
+        face.Covered.Add(add);
+        return true;
+    }
+
+
+    private void GenerateRoomFace(Face face) {
         int axis = face.Axis;
         float plane = face.PlaneCoordinate - face.Dir * (shrinkageBorder + wallThickness * 0.5f);
         Region region = leafRegions[face.Region];
 
-        // The min and max for each region represents the exterior volume for the region (including wall thickness).
-        Vector3 roomMin = region.Min + Vector3.one * shrinkageBorder;
-        Vector3 roomMax = region.Max - Vector3.one * shrinkageBorder;
-        
         GetFaceAxes(axis, out int u, out int v);
 
-        float uMin = roomMin[u], uMax = roomMax[u];
-        float vMin = roomMin[v], vMax = roomMax[v];
+        float uMin = region.MinExt[u], uMax = region.MaxExt[u];
+        float vMin = region.MinExt[v], vMax = region.MaxExt[v];
         Material mat = (axis == 1 ? region.FloorMat : region.WallMat);
 
         // Partition the face at every opening's U boundaries.
@@ -640,9 +664,13 @@ public class BSPGenerator : MonoBehaviour {
                     GameObject ladder_obj = new GameObject("Ladder");
                     Ladder ladder = ladder_obj.AddComponent<Ladder>();
                     ladder.transform.SetParent(generatedRoot, false);
-                    ladder.transform.localPosition = new Vector3((holeUMin + holeUMax) * 0.5f, roomMin[1], (holeVMin + holeVMax) * 0.5f);
-                    ladder.height = roomMax[1] - roomMin[1] + 2f;
+                    ladder.transform.localPosition = new Vector3((holeUMin + holeUMax) * 0.5f, region.MinExt[1], (holeVMin + holeVMax) * 0.5f);
+                    ladder.height = region.MaxExt[1] - region.MinExt[1] + 2f;
                     ladder.GenerateLadder();
+                    
+                    // Add opening as a covered location on floor, so other obstacles can't be generated into the ladder
+                    Face floor = region.MinFaces[1];
+                    floor.Covered.Add(new Rect(holeUMin, holeVMin, holeUMax - holeUMin, holeVMax - holeVMin));
                 }
             } else {
                 // Generate ramps to elevated openings.
@@ -660,8 +688,7 @@ public class BSPGenerator : MonoBehaviour {
                     openingBottom = holeVMin;
                 }
 
-                // Add wallThickness since roomMin / roomMax represent exterior room size.
-                float floorY = roomMin.y + wallThickness;
+                float floorY = region.MinInt.y;
                 float rampHeight = openingBottom - floorY;
 
                 // No ramp needed if the opening low enough.
@@ -671,12 +698,15 @@ public class BSPGenerator : MonoBehaviour {
 
                 // Position the ramp so its high end meets the wall.
                 Vector3 position = new Vector3(0, floorY, 0);
+                Rect baseRect;
                 if (axis == 0) {
                     position.z = (holeVMin + holeVMax) * 0.5f;
                     position.x = plane - face.Dir * (rampLength * 0.5f + wallThickness * 0.5f);
+                    baseRect = new Rect(position.x - rampLength / 2, position.z - rampWidth / 2, rampLength, rampWidth);
                 } else {
                     position.x = (holeUMin + holeUMax) * 0.5f;
                     position.z = plane - face.Dir * (rampLength * 0.5f + wallThickness * 0.5f);
+                    baseRect = new Rect(position.x - rampWidth / 2, position.z - rampLength / 2, rampWidth, rampLength);
                 }
 
                 // Need to rotate ramp (local +Z is high end) to match opening
@@ -687,17 +717,16 @@ public class BSPGenerator : MonoBehaviour {
                 ramp.transform.localPosition = position;
 
                 RampMesh rampMesh = ramp.AddComponent<RampMesh>();
-                rampMesh.width = rampWidth;
-                rampMesh.length = rampLength;
-                rampMesh.height = rampHeight;
-                rampMesh.rotationY = rotationY;
-                rampMesh.material = rampMaterial;
-                rampMesh.textureScale = textureScale;
+                rampMesh.Init(rampWidth, rampLength, rampHeight, rotationY, rampMaterial, textureScale);
                 rampMesh.Generate();
 
                 MeshCollider meshCollider = ramp.AddComponent<MeshCollider>();
                 meshCollider.sharedMesh = rampMesh.GetComponent<MeshFilter>().sharedMesh;
                 meshCollider.material = rampPhysicMaterial;
+
+                // Add ramp base as covered region on floor, to prevent other obstacles from generating there
+                Face floor = region.MinFaces[1];
+                floor.Covered.Add(baseRect);
             }
 
             // Draw doors for each opening
@@ -730,18 +759,42 @@ public class BSPGenerator : MonoBehaviour {
                 edge.Door = door;
             }
         }
+    }
 
-        // Generate puzzle stand and turrets on floor
-        if (axis == 1 && face.Dir < 0) {
-            // For now generate puzzle stand at center
-            Vector3 center = new Vector3(region.Center[0], roomMin[1] + wallThickness, region.Center[2]);
-            GameObject puzzleStand = Instantiate(puzzlePrefab);
-            puzzleStand.transform.SetParent(generatedRoot, false);
-            puzzleStand.transform.localPosition = center;
-            PuzzleActivator activator = puzzleStand.GetComponentInChildren<PuzzleActivator>();
-            activator.InitBSP(this, region.Ind);
-            region.Puzzle = activator;
+    private void GenerateRoomObstacles(Region region) {
+        Face face = region.MinFaces[1];
+        // Find placement for puzzle stand
+        Vector2 placement = PlaceObjOnFace(face, 0.5f, 0.5f, out bool success);
+        if (!success) {
+            Debug.Log("Generation problem, no space for puzzle stand");
         }
+        float floorY = region.MinExt[1] + wallThickness;
+        Vector3 center = new Vector3(placement.x, floorY, placement.y);
+        GameObject puzzleStand = Instantiate(puzzlePrefab);
+        puzzleStand.transform.SetParent(generatedRoot, false);
+        puzzleStand.transform.localPosition = center;
+        PuzzleActivator activator = puzzleStand.GetComponentInChildren<PuzzleActivator>();
+        activator.InitBSP(this, region.Ind);
+        region.Puzzle = activator;
+
+        // Generate turrets
+        for (int i = 0; i < 3; i++) {
+            placement = PlaceObjOnFace(face, 1f, 1f, out success);
+            center = new Vector3(placement.x, floorY, placement.y);
+            GameObject turret = Instantiate(turretPrefab);
+            turret.transform.SetParent(generatedRoot, false);
+            turret.transform.localPosition = center;
+            EnemyFSM fsm = turret.GetComponentInChildren<EnemyFSM>();
+            region.Turrets.Add(fsm);
+        }
+
+        // Room light for ceiling
+        GameObject roomLight = Instantiate(roomLightPrefab);
+        roomLight.transform.SetParent(generatedRoot, false);
+
+        Vector3 lightPos = region.Center;
+        lightPos.y = region.Max.y - shrinkageBorder - wallThickness - 0.5f;
+        roomLight.transform.localPosition = lightPos;
     }
 
     // Called by puzzle activator on success. Opens doors and deactivates turrets.
@@ -807,6 +860,10 @@ public class BSPGenerator : MonoBehaviour {
                 // These are thin sides of the wall
                 GetFaceAxes(axis, out int curU, out int curV);
                 uvs[i] = new Vector2(position[curU], position[curV]);
+            }
+            if (axis == 0) {
+                // Swap UV coordinates here to make texturing consistent on vertical walls
+                (uvs[i][0], uvs[i][1]) = (uvs[i][1], uvs[i][0]);
             }
             uvs[i] = uvs[i] / textureScale;
         }

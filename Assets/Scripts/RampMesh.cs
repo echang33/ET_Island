@@ -23,6 +23,15 @@ public class RampMesh : MonoBehaviour {
     public float rotationY = 0f;
     public Material material;
 
+    public void Init(float w, float l, float h, float rotY, Material mat, float texScale) {
+        width = w;
+        length = l;
+        height = h;
+        rotationY = rotY;
+        material = mat;
+        textureScale = texScale;
+    }
+
     public void Generate() {
         Mesh mesh = new Mesh();
         mesh.name = "Ramp";

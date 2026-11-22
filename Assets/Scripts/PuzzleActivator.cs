@@ -184,22 +184,25 @@ public class PuzzleActivator : MonoBehaviour {
     }
 
     public void SucceedPuzzle() {
-        if (bspGen != null)
+        if (bspGen != null) {
             bspGen.ClearRoom(region);
-
-        // Deactivate all affected turrets.
-        foreach (EnemyFSM turret in GetAffectedTurrets()) {
-            if (turret != null)
-                turret.Deactivate();
+        } else {
+            // This is tutorial level, deactivate all turrets.        
+            // Deactivate all affected turrets.
+            foreach (EnemyFSM turret in GetAffectedTurrets()) {
+                if (turret != null) {
+                    turret.Deactivate();
+                }
+            }
         }
 
         // Remove projectiles already in flight.
-        ProjectileMovement[] projectiles =
-            FindObjectsByType<ProjectileMovement>(FindObjectsSortMode.None);
+        ProjectileMovement[] projectiles = FindObjectsByType<ProjectileMovement>(FindObjectsSortMode.None);
 
         foreach (ProjectileMovement projectile in projectiles) {
-            if (projectile != null)
+            if (projectile != null) {
                 Destroy(projectile.gameObject);
+            }
         }
 
         solved = true;
@@ -207,9 +210,12 @@ public class PuzzleActivator : MonoBehaviour {
     }
 
     public void FailPuzzle() {
-        foreach (EnemyFSM turret in GetAffectedTurrets()) {
-            if (turret != null)
-                turret.ActivateSuperMode();
+        if (bspGen == null) {
+            foreach (EnemyFSM turret in GetAffectedTurrets()) {
+                if (turret != null) {
+                    turret.ActivateSuperMode();
+                }
+            }
         }
 
         ClosePuzzle();
