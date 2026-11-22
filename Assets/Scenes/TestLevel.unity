@@ -1566,12 +1566,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 60976685}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &62173232 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2195586885681173686, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 1226587350}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &62177499
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2334,11 +2328,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 727504504}
     m_Modifications:
-    - target: {fileID: -7991164200989940085, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5767777984104726516, guid: 802c726eb43575a40ba341875e3750fe,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -2393,42 +2382,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: guardturret2
-      objectReference: {fileID: 0}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: prefab
-      value: 
-      objectReference: {fileID: 5821808581030441789, guid: 6dff556f273eb404ba27ef2706be49dd,
-        type: 3}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: shootPoint
-      value: 
-      objectReference: {fileID: 1580351818}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: sightSensor
-      value: 
-      objectReference: {fileID: 845840893}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: angle
-      value: 45
-      objectReference: {fileID: 0}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: distance
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: detectedObject
-      value: 
-      objectReference: {fileID: 565046422734581854}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: objectsLayers.m_Bits
-      value: 64
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5737,12 +5690,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 236157539}
   m_PrefabAsset: {fileID: 0}
---- !u!198 &239549184 stripped
-ParticleSystem:
-  m_CorrespondingSourceObject: {fileID: 7415451393390518786, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 1197152550228320528}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &239979034
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8880,11 +8827,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 727504504}
     m_Modifications:
-    - target: {fileID: -7991164200989940085, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5767777984104726516, guid: 802c726eb43575a40ba341875e3750fe,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -8939,42 +8881,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: guardturret1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: prefab
-      value: 
-      objectReference: {fileID: 5821808581030441789, guid: 6dff556f273eb404ba27ef2706be49dd,
-        type: 3}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: shootPoint
-      value: 
-      objectReference: {fileID: 906244323}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: sightSensor
-      value: 
-      objectReference: {fileID: 690152400}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: angle
-      value: 45
-      objectReference: {fileID: 0}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: distance
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: detectedObject
-      value: 
-      objectReference: {fileID: 565046422734581854}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: objectsLayers.m_Bits
-      value: 64
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9069,12 +8975,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2f3fe288da751a2428fc82d8e5ed9f7e, type: 3}
---- !u!1 &368877892 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2195586885681173686, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 1557224172}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &388573887
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9223,18 +9123,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 393764546}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &402947609 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 1557224172}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d7e857c49b944242b856d67fac4e19e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &405030932
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10211,11 +10099,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 727504504}
     m_Modifications:
-    - target: {fileID: -7991164200989940085, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5767777984104726516, guid: 802c726eb43575a40ba341875e3750fe,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -10270,42 +10153,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Turret (4)
-      objectReference: {fileID: 0}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: prefab
-      value: 
-      objectReference: {fileID: 5821808581030441789, guid: 6dff556f273eb404ba27ef2706be49dd,
-        type: 3}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: shootPoint
-      value: 
-      objectReference: {fileID: 1354805186}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: sightSensor
-      value: 
-      objectReference: {fileID: 1957587000}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: angle
-      value: 45
-      objectReference: {fileID: 0}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: distance
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: detectedObject
-      value: 
-      objectReference: {fileID: 565046422734581854}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: objectsLayers.m_Bits
-      value: 64
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -21361,18 +21208,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 688642531}
   m_CullTransparentMesh: 1
---- !u!114 &690152400 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 366213901}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d7e857c49b944242b856d67fac4e19e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &694350835
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24842,18 +24677,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 841869830}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &845840893 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 96960206}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d7e857c49b944242b856d67fac4e19e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &853707200
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25150,18 +24973,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 857345822}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &861311860 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 1197152550228320528}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d7e857c49b944242b856d67fac4e19e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &863299535
 GameObject:
   m_ObjectHideFlags: 0
@@ -26153,12 +25964,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5767777984104726516, guid: 802c726eb43575a40ba341875e3750fe,
     type: 3}
   m_PrefabInstance: {fileID: 96960206}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &906244323 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2195586885681173686, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 366213901}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &912102538
 PrefabInstance:
@@ -28952,12 +28757,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1041740705}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1042370199 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2195586885681173686, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 1929316474}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1042596197
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -29031,12 +28830,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4185291912934451808, guid: 18477a32d0d4d834f8bf3c38fbfb906c,
     type: 3}
   m_PrefabInstance: {fileID: 1042596197}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1044611702 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2195586885681173686, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 1197152550228320528}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1055618065
 PrefabInstance:
@@ -31311,7 +31104,7 @@ MonoBehaviour:
   boundsMin: {x: 0, y: 0, z: 0}
   boundsMax: {x: 400, y: 320, z: 400}
   outerRemoveBorder: 0.1
-  innerRemoveBorder: 0.2
+  innerRemoveBorder: 0.25
   minWidth: 30
   minHeight: 16
   minDepth: 30
@@ -31321,27 +31114,30 @@ MonoBehaviour:
   wallThickness: 0.2
   openingSize: {x: 3, y: 3}
   probCenterOpening: 0.5
+  placeCellSize: 1
   rampLength: 8
   minRampHeight: 0.5
   seed: 67
   removePercent: 0.4
-  rampMaterial: {fileID: 2100000, guid: 1ece3b589875df947bea02a53b9a61ed, type: 2}
+  rampMaterial: {fileID: 2100000, guid: b70caa13711735c41ae8cf8042a0bdea, type: 2}
+  doorMaterial: {fileID: 2100000, guid: dc0f4151d18ddca45a93f839542ee6a8, type: 2}
   wallMaterials:
-  - {fileID: 2100000, guid: 1ece3b589875df947bea02a53b9a61ed, type: 2}
-  - {fileID: 2100000, guid: e5f276785176fc64a8b1f5c941573026, type: 2}
-  - {fileID: 2100000, guid: 35dd2cef514d6274eb3f819694b0bf33, type: 2}
+  - {fileID: 2100000, guid: 6ff205ed2be91c2439838bd0435df88b, type: 2}
+  - {fileID: 2100000, guid: c155f8550b5355f4b8bdab89fb3156a6, type: 2}
+  - {fileID: 2100000, guid: a57094c1e5fe99942b960246f5816486, type: 2}
   floorMaterials:
-  - {fileID: 2100000, guid: 1ece3b589875df947bea02a53b9a61ed, type: 2}
-  - {fileID: 2100000, guid: e5f276785176fc64a8b1f5c941573026, type: 2}
-  - {fileID: 2100000, guid: 35dd2cef514d6274eb3f819694b0bf33, type: 2}
+  - {fileID: 2100000, guid: ebf538a5ea5c68340bfc4c738756ef63, type: 2}
+  - {fileID: 2100000, guid: 6fc212b555d002a478d0c091005c8183, type: 2}
   rampPhysicMaterial: {fileID: 13400000, guid: c24ab95ed3ef3b24886ac491ff85fe18, type: 2}
   wallPhysicMaterial: {fileID: 13400000, guid: 7c95c233f1d5e554c8462098211f3c1e, type: 2}
-  textureScale: 1
+  textureScale: 10
   roomLightPrefab: {fileID: 2516595083928065413, guid: 85ec8c2f2ef003545a8d3f8e86853c9a,
     type: 3}
   coreLightPrefab: {fileID: 5135327680834152236, guid: 21dd11a86a229054dbb982e8b5f31cc7,
     type: 3}
   puzzlePrefab: {fileID: 1599437717939591198, guid: 8401e7efda21146ae86632e8d1bcdbca,
+    type: 3}
+  turretPrefab: {fileID: 5974946477534926687, guid: 802c726eb43575a40ba341875e3750fe,
     type: 3}
 --- !u!4 &1150894253
 Transform:
@@ -33310,11 +33106,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 727504504}
     m_Modifications:
-    - target: {fileID: -7991164200989940085, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5767777984104726516, guid: 802c726eb43575a40ba341875e3750fe,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -33369,42 +33160,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Turret (1)
-      objectReference: {fileID: 0}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: prefab
-      value: 
-      objectReference: {fileID: 5821808581030441789, guid: 6dff556f273eb404ba27ef2706be49dd,
-        type: 3}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: shootPoint
-      value: 
-      objectReference: {fileID: 62173232}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: sightSensor
-      value: 
-      objectReference: {fileID: 1751592655}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: angle
-      value: 45
-      objectReference: {fileID: 0}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: distance
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: detectedObject
-      value: 
-      objectReference: {fileID: 565046422734581854}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: objectsLayers.m_Bits
-      value: 64
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -36944,12 +36699,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5767777984104726516, guid: 802c726eb43575a40ba341875e3750fe,
     type: 3}
   m_PrefabInstance: {fileID: 1226587350}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1354805186 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2195586885681173686, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 436197006}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &1356463107 stripped
 Transform:
@@ -42089,11 +41838,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 727504504}
     m_Modifications:
-    - target: {fileID: -7991164200989940085, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5767777984104726516, guid: 802c726eb43575a40ba341875e3750fe,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -42148,42 +41892,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Turret (3)
-      objectReference: {fileID: 0}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: prefab
-      value: 
-      objectReference: {fileID: 5821808581030441789, guid: 6dff556f273eb404ba27ef2706be49dd,
-        type: 3}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: shootPoint
-      value: 
-      objectReference: {fileID: 368877892}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: sightSensor
-      value: 
-      objectReference: {fileID: 402947609}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: angle
-      value: 45
-      objectReference: {fileID: 0}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: distance
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: detectedObject
-      value: 
-      objectReference: {fileID: 565046422734581854}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: objectsLayers.m_Bits
-      value: 64
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -42849,12 +42557,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4185291912934451808, guid: 18477a32d0d4d834f8bf3c38fbfb906c,
     type: 3}
   m_PrefabInstance: {fileID: 1579072950}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &1580351818 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2195586885681173686, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 96960206}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &1584443253 stripped
 Transform:
@@ -45801,18 +45503,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1704668009}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1709718011 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 1929316474}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d7e857c49b944242b856d67fac4e19e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &1712991805
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -47450,18 +47140,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1751011417}
   m_CullTransparentMesh: 1
---- !u!114 &1751592655 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 1226587350}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d7e857c49b944242b856d67fac4e19e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &1752263903
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -50711,11 +50389,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 727504504}
     m_Modifications:
-    - target: {fileID: -7991164200989940085, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5767777984104726516, guid: 802c726eb43575a40ba341875e3750fe,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -50770,42 +50443,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Turret (2)
-      objectReference: {fileID: 0}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: prefab
-      value: 
-      objectReference: {fileID: 5821808581030441789, guid: 6dff556f273eb404ba27ef2706be49dd,
-        type: 3}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: shootPoint
-      value: 
-      objectReference: {fileID: 1042370199}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: sightSensor
-      value: 
-      objectReference: {fileID: 1709718011}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: angle
-      value: 45
-      objectReference: {fileID: 0}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: distance
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: detectedObject
-      value: 
-      objectReference: {fileID: 565046422734581854}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: objectsLayers.m_Bits
-      value: 64
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -51404,18 +51041,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1945108950}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &1957587000 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-    type: 3}
-  m_PrefabInstance: {fileID: 436197006}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d7e857c49b944242b856d67fac4e19e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &1962220991
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -56088,12 +55713,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e81a0ddc791a4448b5483e61b9c24dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!136 &565046422734581854 stripped
-CapsuleCollider:
-  m_CorrespondingSourceObject: {fileID: 8670813405392257021, guid: 6b6c984542b35d84685623042cedec8a,
-    type: 3}
-  m_PrefabInstance: {fileID: 565046422734581845}
-  m_PrefabAsset: {fileID: 0}
 --- !u!95 &565046422734581859
 Animator:
   serializedVersion: 7
@@ -56222,11 +55841,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 727504504}
     m_Modifications:
-    - target: {fileID: -7991164200989940085, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: m_Enabled
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 5767777984104726516, guid: 802c726eb43575a40ba341875e3750fe,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -56281,57 +55895,6 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Turret
-      objectReference: {fileID: 0}
-    - target: {fileID: 6926941715255503938, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: m_PlayOnAwake
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7415451393390518786, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: playOnAwake
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: prefab
-      value: 
-      objectReference: {fileID: 5821808581030441789, guid: 6dff556f273eb404ba27ef2706be49dd,
-        type: 3}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: shootPoint
-      value: 
-      objectReference: {fileID: 1044611702}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: muzzleFlash
-      value: 
-      objectReference: {fileID: 239549184}
-    - target: {fileID: 7869194391718946726, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: sightSensor
-      value: 
-      objectReference: {fileID: 861311860}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: angle
-      value: 45
-      objectReference: {fileID: 0}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: distance
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: detectedObject
-      value: 
-      objectReference: {fileID: 565046422734581854}
-    - target: {fileID: 8264045815687608237, guid: 802c726eb43575a40ba341875e3750fe,
-        type: 3}
-      propertyPath: objectsLayers.m_Bits
-      value: 64
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

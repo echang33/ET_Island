@@ -9,6 +9,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class BSPGenerator : MonoBehaviour {
+    public Transform player;
+
     [Header("Generated Spawn")]
     [Tooltip("Marker moved to the retained room whose center has the greatest X + Y + Z sum.")]
     public Transform spawn;
@@ -27,6 +29,12 @@ public class BSPGenerator : MonoBehaviour {
     [Min(0.01f)] public float minWidth = 10f;
     [Min(0.01f)] public float minHeight = 5f;
     [Min(0.01f)] public float minDepth = 10f;
+
+    [Header("Region Activation (Optimization)")]
+    public float activationDist2 = 100f;
+    public float updateInterval = 0.5f;
+    private float timer;
+    private Region curRegion;
 
     [Header("Adjacency")]
     [Min(0f)] public float adjacencyEpsilon = 0.001f;
@@ -84,6 +92,10 @@ public class BSPGenerator : MonoBehaviour {
         public List<EnemyFSM> Turrets;
         // Puzzle activator for this room
         public PuzzleActivator Puzzle;
+        // All walls, doors, ramps, ladders in region
+        public List<GameObject> Objs;
+        // Whether or not scripts / colliders in Region are active (for optimization)
+        public bool Active;
 
         public Region(Vector3 min, Vector3 max, float shrinkageBorder, float wallThickness) {
             Ind = -1;
@@ -100,6 +112,8 @@ public class BSPGenerator : MonoBehaviour {
             MaxFaces = new List<Face>();
             Turrets = new List<EnemyFSM>();
             Puzzle = null;
+            Objs = new List<GameObject>();
+            Active = true;
         }
 
         public Vector3 Size => Max - Min;
@@ -206,6 +220,11 @@ public class BSPGenerator : MonoBehaviour {
         // Generate rooms forming the labryinth
         GenerateRooms();
 
+        // Deactivate all rooms (only load in nearby)
+        foreach (Region region in leafRegions) {
+            SetGameplayActive(region, false);
+        }
+
         // Add central light (killswitch at the center of the data center)
         GameObject coreLight = Instantiate(coreLightPrefab);
         coreLight.transform.SetParent(generatedRoot, false);
@@ -225,6 +244,10 @@ public class BSPGenerator : MonoBehaviour {
         Vector3 spawnPoint = corner.Center;
         spawnPoint[2] -= 10;
         spawn.position = generatedRoot.TransformPoint(spawnPoint);
+
+        // Set current room as spawn room
+        curRegion = corner;
+        SetCurRegionActive();
     }
 
     // Depth first search to check connectivity
@@ -535,7 +558,7 @@ public class BSPGenerator : MonoBehaviour {
             openingMax[u] = openingMin[u] + openingSize[0];
             openingMax[v] = openingMin[v] + openingSize[1];
 
-            Edge edge = new Edge(face.Region, -1, face.Axis, face.PlaneCoordinate, region.MinInt, region.MaxInt, openingMin, openingMax); 
+            Edge edge = new Edge(face.Region, face.Region, face.Axis, face.PlaneCoordinate, region.MinInt, region.MaxInt, openingMin, openingMax); 
             roomAdjacency[face.Region].Add((face.Region, edges.Count));  
             edges.Add(edge);
             face.Edges.Add(edge);
@@ -645,13 +668,13 @@ public class BSPGenerator : MonoBehaviour {
                 float holeEnd = Mathf.Clamp(interval.max, vMin, vMax);
 
                 if (holeStart > cursor) {
-                    CreateWallPanel(axis, plane, left, right, cursor, holeStart, uMin, vMin, mat);
+                    CreateWallPanel(region, axis, plane, left, right, cursor, holeStart, uMin, vMin, mat);
                 }
                 cursor = Mathf.Max(cursor, holeEnd);
             }
 
             if (cursor < vMax) {
-                CreateWallPanel(axis, plane, left, right, cursor, vMax, uMin, vMin, mat);
+                CreateWallPanel(region, axis, plane, left, right, cursor, vMax, uMin, vMin, mat);
             }
         }
 
@@ -661,8 +684,8 @@ public class BSPGenerator : MonoBehaviour {
             if (axis == 1) {
                 // Generate ladder to ceiling opening
                 if (face.Dir > 0) {
-                    GameObject ladder_obj = new GameObject("Ladder");
-                    Ladder ladder = ladder_obj.AddComponent<Ladder>();
+                    GameObject ladderObj = new GameObject("Ladder");
+                    Ladder ladder = ladderObj.AddComponent<Ladder>();
                     ladder.transform.SetParent(generatedRoot, false);
                     ladder.transform.localPosition = new Vector3((holeUMin + holeUMax) * 0.5f, region.MinExt[1], (holeVMin + holeVMax) * 0.5f);
                     ladder.height = region.MaxExt[1] - region.MinExt[1] + 2f;
@@ -671,6 +694,8 @@ public class BSPGenerator : MonoBehaviour {
                     // Add opening as a covered location on floor, so other obstacles can't be generated into the ladder
                     Face floor = region.MinFaces[1];
                     floor.Covered.Add(new Rect(holeUMin, holeVMin, holeUMax - holeUMin, holeVMax - holeVMin));
+                
+                    region.Objs.Add(ladderObj);
                 }
             } else {
                 // Generate ramps to elevated openings.
@@ -727,6 +752,8 @@ public class BSPGenerator : MonoBehaviour {
                 // Add ramp base as covered region on floor, to prevent other obstacles from generating there
                 Face floor = region.MinFaces[1];
                 floor.Covered.Add(baseRect);
+
+                region.Objs.Add(ramp);
             }
 
             // Draw doors for each opening
@@ -745,7 +772,7 @@ public class BSPGenerator : MonoBehaviour {
                 size[v] = (holeVMax - holeVMin); 
 
                 // If door is facing outside / inside, thickness is half
-                bool borderDoor = (edge.RegionB == -1);
+                bool borderDoor = (edge.RegionA == edge.RegionB);
                 if (borderDoor) {
                     center[axis] -= face.Dir * wallThickness * 0.5f;
                 }
@@ -818,7 +845,7 @@ public class BSPGenerator : MonoBehaviour {
 
     // Create a wall panel (3D cube primitive in Unity) that is normal to axis, with the other two dimensions
     // specified by [uMin, uMax] and [vMin, vMax]
-    private void CreateWallPanel(int axis, float plane, float uMin, float uMax, float vMin, float vMax, float faceUMin, float faceVMin, Material mat) {
+    private void CreateWallPanel(Region region, int axis, float plane, float uMin, float uMax, float vMin, float vMax, float faceUMin, float faceVMin, Material mat) {
         if (uMax <= uMin || vMax <= vMin) return;
 
         GetFaceAxes(axis, out int u, out int v);
@@ -873,5 +900,91 @@ public class BSPGenerator : MonoBehaviour {
 
         wall.GetComponent<Collider>().material = wallPhysicMaterial;
         wall.GetComponent<Renderer>().sharedMaterial = mat;
+
+        // Track wall piece in region class
+        region.Objs.Add(wall);
+    }
+
+    public void SetGameplayActive(Region region, bool active) {
+        if (region.Active == active) {
+            return;
+        }
+        foreach (GameObject obj in region.Objs) {
+            /*Collider[] colliders = obj.GetComponentsInChildren<Collider>();
+            foreach (Collider collider in colliders) {
+                collider.enabled = active;
+            }
+
+            MonoBehaviour[] scripts = obj.GetComponents<MonoBehaviour>();
+            foreach (MonoBehaviour script in scripts) {
+                script.enabled = active;
+            }*/
+            obj.SetActive(active);
+        }
+
+        foreach (EnemyFSM turret in region.Turrets) {
+            turret.gameObject.SetActive(active);
+        }
+        region.Puzzle.gameObject.SetActive(active);
+        region.Active = active;
+    }
+
+    public float DistanceToRegion(Region region, Vector3 pos) {
+        Vector3 regMin = generatedRoot.TransformPoint(region.Min);
+        Vector3 regMax = generatedRoot.TransformPoint(region.Max);
+        Vector3 closest = new Vector3(
+            Mathf.Clamp(pos.x, regMin.x, regMax.x),
+            Mathf.Clamp(pos.y, regMin.y, regMax.y),
+            Mathf.Clamp(pos.z, regMin.z, regMax.z)
+        );
+        return (pos - closest).sqrMagnitude;
+    }
+
+    public bool InRegion(Region region, Vector3 pos) {
+        Vector3 regMin = generatedRoot.TransformPoint(region.Min);
+        Vector3 regMax = generatedRoot.TransformPoint(region.Max);
+        return IsInsideBounds(pos, regMin, regMax);
+    }
+
+    private void SetCurRegionActive() {
+        if (curRegion != null) {
+            // Activate all neighboring rooms
+            SetGameplayActive(curRegion, true);
+            foreach ((int to, int e) in roomAdjacency[curRegion.Ind]) {
+                Region nei = leafRegions[to];
+                SetGameplayActive(nei, true);
+            }
+        }
+    }
+
+    private void Update() {
+        // If no longer in current room, update current room and load in adjacent rooms
+        if (curRegion != null && !InRegion(curRegion, player.position)) {
+            SetGameplayActive(curRegion, false);
+            Region nxtRegion = null;
+            foreach ((int to, int e) in roomAdjacency[curRegion.Ind]) {
+                Region nei = leafRegions[to];
+                SetGameplayActive(nei, false);
+                if (InRegion(nei, player.position)) {
+                    nxtRegion = nei;
+                }
+            }
+            curRegion = nxtRegion;
+            SetCurRegionActive();
+        }
+
+        // The below check is expensive (iterates all rooms), so only perform on fixed timer interval
+        timer += Time.deltaTime;
+        if (timer < updateInterval) return;
+        timer = 0f;
+        if (curRegion == null) {
+            foreach (Region region in leafRegions) {
+                if (InRegion(region, player.position)) {
+                    curRegion = region;
+                    break;
+                }
+            }
+            SetCurRegionActive();
+        }
     }
 }
