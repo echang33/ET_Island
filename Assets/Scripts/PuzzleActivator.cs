@@ -34,11 +34,11 @@ public class PuzzleActivator : MonoBehaviour {
 
     // Reference to BSPGenerator and the region this activator belongs to.
     private BSPGenerator bspGen;
-    private int region;
+    private BSPGenerator.Region region;
 
-    public void InitBSP(BSPGenerator gen, int regionInd) {
+    public void InitBSP(BSPGenerator gen, BSPGenerator.Region reg) {
         bspGen = gen;
-        region = regionInd;
+        region = reg;
     }
 
     public bool IsReady() {

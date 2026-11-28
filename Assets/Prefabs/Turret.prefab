@@ -118,7 +118,7 @@ MonoBehaviour:
     m_Bits: 64
   obstaclesLayers:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 1
 --- !u!114 &7869194391718946726
 MonoBehaviour:
   m_ObjectHideFlags: 0

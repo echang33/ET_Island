@@ -585,7 +585,7 @@ MonoBehaviour:
   ellipseMajorAxis: 300
   ellipseMinorAxis: 100
   edgeWidth: 6
-  edgeDensity: 0.3
+  edgeDensity: 0.6
   edgeContainer: {fileID: 5480482340487463078}
   vertexContainer: {fileID: 4914390539292528568}
   answerBox: {fileID: 2130360667587754547}

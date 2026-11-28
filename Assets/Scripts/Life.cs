@@ -20,7 +20,6 @@ public class Life : MonoBehaviour
 
     [Tooltip("Particle effect spawned independently on death.")]
     public GameObject deathEffectPrefab;
-
     public AudioSource deathEffect;
 
     [Header("Player Visibility")]

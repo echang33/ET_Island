@@ -4,25 +4,27 @@
  * Purpose: Controls turret detection, aiming, firing cooldowns, and the stronger mode caused by puzzle failure.
  */
 
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
 public class EnemyFSM : MonoBehaviour
 {
-    public enum EnemyState { Idle, AttackPlayer}
+    public enum EnemyState { Idle, AttackPlayer }
+
     [Header("Turret State")]
     public EnemyState currentState;
     public float lastShootTime;
+
     [Header("Target Detection")]
     public Sight sightSensor;
+
     [Header("Projectile and Effects")]
     [FormerlySerializedAs("prefab")]
     public GameObject projectilePrefab;
     public GameObject shootPoint;
     public ParticleSystem muzzleFlash;
     public AudioSource shootSound;
+
     [Header("Firing Timing")]
     [Tooltip("Seconds between shots. Lower values fire faster.")]
     [FormerlySerializedAs("fireRate")]
@@ -38,8 +40,14 @@ public class EnemyFSM : MonoBehaviour
     [SerializeField, Min(1f)] private float superSightAngleMultiplier = 2f;
 
     private bool activated;
-
     public bool IsSuperMode { get; private set; }
+
+    private void Start()
+    {
+        activated = true;
+        currentState = EnemyState.Idle;
+        lastShootTime = Time.time;
+    }
 
     public void ActivateSuperMode()
     {
@@ -50,80 +58,127 @@ public class EnemyFSM : MonoBehaviour
         }
 
         IsSuperMode = true;
+
         if (sightSensor != null)
         {
             sightSensor.distance *= Mathf.Max(1f, superSightRangeMultiplier);
-            sightSensor.angle = Mathf.Min(180f, sightSensor.angle * Mathf.Max(1f, superSightAngleMultiplier));
+            sightSensor.angle = Mathf.Min(
+                180f,
+                sightSensor.angle * Mathf.Max(1f, superSightAngleMultiplier)
+            );
         }
     }
 
-    public void Deactivate() {
+    public void Deactivate()
+    {
         activated = false;
-    }
-
-    void Start()
-    {
-        activated = true;
-        // Wait for live detection and start a fresh cooldown after a scene reload.
         currentState = EnemyState.Idle;
-        lastShootTime = Time.time;
+        StopEffects();
     }
 
-    // Detection is owned by Sight; this state machine decides when to aim and fire.
-    void Update() {
-        // If turret is not active, then keep in Idle state
-        if (!activated) {
-            currentState = EnemyState.Idle;
-            return;
-        }
-
-        if (currentState == EnemyState.Idle)
-        {
-            if (sightSensor.detectedObject != null)
-            {
-                currentState = EnemyState.AttackPlayer;
-            }
-        } else if (currentState == EnemyState.AttackPlayer){
-            AttackPlayer();
-        }
-    }
-
-    void AttackPlayer()
+    private void OnDisable()
     {
-        if (sightSensor.detectedObject == null)
+        StopEffects();
+    }
+
+    private void StopEffects()
+    {
+        if (muzzleFlash != null)
+        {
+            muzzleFlash.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
+        if (shootSound != null)
+        {
+            shootSound.Stop();
+        }
+    }
+
+    private void Update()
+    {
+        if (!activated)
         {
             currentState = EnemyState.Idle;
             return;
         }
+
+        if (sightSensor == null || sightSensor.detectedObject == null)
+        {
+            currentState = EnemyState.Idle;
+            return;
+        }
+
+        currentState = EnemyState.AttackPlayer;
+        AttackPlayer();
+    }
+
+    private void AttackPlayer()
+    {
+        if (sightSensor == null || sightSensor.detectedObject == null)
+        {
+            currentState = EnemyState.Idle;
+            return;
+        }
+
         LookTo(sightSensor.detectedObject.transform.position);
         Shoot();
     }
 
-    void Shoot()
+    private void Shoot()
     {
-        var timeSinceLastShoot = Time.time - lastShootTime;
-        float shotInterval = IsSuperMode ? shotIntervalSeconds / Mathf.Max(1f, superFireRateMultiplier) : shotIntervalSeconds;
-        if (timeSinceLastShoot > shotInterval)
+        if (shootPoint == null || projectilePrefab == null)
         {
-            lastShootTime = Time.time;
+            return;
+        }
+
+        float fireRateMultiplier = IsSuperMode
+            ? Mathf.Max(1f, superFireRateMultiplier)
+            : 1f;
+
+        float shotInterval = shotIntervalSeconds / fireRateMultiplier;
+        if (Time.time - lastShootTime <= shotInterval)
+        {
+            return;
+        }
+
+        lastShootTime = Time.time;
+
+        if (muzzleFlash != null)
+        {
             muzzleFlash.Play();
+        }
+
+        if (shootSound != null)
+        {
             shootSound.Play();
-            GameObject projectile = Instantiate(projectilePrefab, shootPoint.transform.position, shootPoint.transform.rotation);
-            if (IsSuperMode && projectile.TryGetComponent<ProjectileMovement>(out var movement))
-            {
-                movement.speed *= Mathf.Max(1f, superProjectileSpeedMultiplier);
-            }
+        }
+
+        GameObject projectile = Instantiate(
+            projectilePrefab,
+            shootPoint.transform.position,
+            shootPoint.transform.rotation
+        );
+
+        if (IsSuperMode &&
+            projectile.TryGetComponent<ProjectileMovement>(out var movement))
+        {
+            movement.speed *= Mathf.Max(1f, superProjectileSpeedMultiplier);
         }
     }
 
-    void LookTo(Vector3 targetPosition)
+    private void LookTo(Vector3 targetPosition)
     {
-        // Rotate only the parent turret's yaw; ignore the target's height.
-        Vector3 directionToPosition = Vector3.Normalize(targetPosition - transform.parent.position);
-        directionToPosition.y = 0;
-        transform.parent.forward = directionToPosition;
-      
+        if (transform.parent == null)
+        {
+            return;
+        }
+
+        Vector3 directionToPosition = targetPosition - transform.parent.position;
+        directionToPosition.y = 0f;
+
+        if (directionToPosition.sqrMagnitude > Mathf.Epsilon)
+        {
+            transform.parent.forward = directionToPosition.normalized;
+        }
     }
-
-
 }
