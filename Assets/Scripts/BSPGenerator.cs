@@ -57,6 +57,16 @@ public class BSPGenerator : MonoBehaviour {
     public float maxLaserHeight = 4f;
     public int stillLasersPerAxis = 2;
 
+    public int centralLasers = 50;
+    public float centralLaserRadius = 0.5f;
+
+    [Header("Platforms")]
+    public Vector3 platformSize = new Vector3(15f, 0.5f, 15f);
+    public float platformHeightDifference = 3f;
+    public float platformGap = 1f;
+    public int turnIncrease = 3; // Determins wideness of spiral staircase
+    public Material platformMaterial;
+
     [Header("Obstacles")]
     public float turretLen = 2f;
     public float standLen = 2f;
@@ -188,6 +198,10 @@ public class BSPGenerator : MonoBehaviour {
     private List<Region> leafRegions = new List<Region>();
     private System.Random layoutRandom;
     private Transform generatedRoot;
+    private List<Vector3> centralWallPoints = new List<Vector3>();
+
+    // Inner and outer borders of labryinth
+    private Vector3 outerMin, outerMax, innerMin, innerMax;
 
     private void Awake() {
         // Geometry is generated in Awake, before GameManager.Start reads the spawn marker.
@@ -202,10 +216,10 @@ public class BSPGenerator : MonoBehaviour {
         CreateFaces();
 
         // Hollow out center and remove outer ring or regions
-        Vector3 outerMin = boundsMin + (boundsMax - boundsMin) * outerRemoveBorder;
-        Vector3 outerMax = boundsMin + (boundsMax - boundsMin) * (1 - outerRemoveBorder);
-        Vector3 innerMin = boundsMin + (boundsMax - boundsMin) * innerRemoveBorder;
-        Vector3 innerMax = boundsMin + (boundsMax - boundsMin) * (1 - innerRemoveBorder);
+        outerMin = boundsMin + (boundsMax - boundsMin) * outerRemoveBorder;
+        outerMax = boundsMin + (boundsMax - boundsMin) * (1 - outerRemoveBorder);
+        innerMin = boundsMin + (boundsMax - boundsMin) * innerRemoveBorder;
+        innerMax = boundsMin + (boundsMax - boundsMin) * (1 - innerRemoveBorder);
         RemoveRegionsRing(outerMin, outerMax, innerMin, innerMax);
 
         // Create graph, where edges connect rooms that share a face
@@ -226,16 +240,12 @@ public class BSPGenerator : MonoBehaviour {
 
         // Generate rooms forming the labryinth
         GenerateRooms();
+        GenerateCentralRoom();
 
         // Deactivate all rooms (only load in nearby)
         foreach (Region region in leafRegions) {
             SetGameplayActive(region, false);
         }
-
-        // Add central light (killswitch at the center of the data center)
-        GameObject coreLight = Instantiate(coreLightPrefab);
-        coreLight.transform.SetParent(generatedRoot, false);
-        coreLight.transform.localPosition = (boundsMin + boundsMax) * 0.5f;
 
         // Set player spawn point
         Vector3 spawnPoint = corner.Center;
@@ -255,8 +265,8 @@ public class BSPGenerator : MonoBehaviour {
     private void RemoveRegionsRing(Vector3 outerMin, Vector3 outerMax, Vector3 innerMin, Vector3 innerMax) {
         HashSet<Region> toRemove = new HashSet<Region>();
         foreach (Region region in leafRegions) {
-            bool inside = IsInsideBounds(region.Center, innerMin, innerMax);
-            bool outside = !IsInsideBounds(region.Center, outerMin, outerMax);
+            bool inside = IsInsideBounds(region.Min, innerMin, innerMax) || IsInsideBounds(region.Max, innerMin, innerMax);
+            bool outside = !IsInsideBounds(region.Min, outerMin, outerMax) && !IsInsideBounds(region.Max, outerMin, outerMax);
 
             if (inside || outside) {
                 toRemove.Add(region);
@@ -510,6 +520,11 @@ public class BSPGenerator : MonoBehaviour {
                 region.Edges.Add(edge);
                 face.Edges.Add(edge);
                 face.Covered.Add(new Rect(openingMin[u], openingMin[v], openingMax[u] - openingMin[u], openingMax[v] - openingMin[v]));
+            } else {
+                // Otherwise, add point to list (these are candidate points to generate lasers on)
+                Vector3 pt = face.Region.Center;
+                pt[face.Axis] = face.PlaneCoordinate;
+                centralWallPoints.Add(pt);
             }
         }
     }
@@ -803,7 +818,7 @@ public class BSPGenerator : MonoBehaviour {
                 laserObj.transform.SetParent(generatedRoot, false);
 
                 Laser laser = laserObj.GetComponent<Laser>();
-                laser.InitializeLocal(center, laserAxis, region.MaxInt[axis] - region.MinInt[axis], movementDirection, oscillateLen);
+                laser.InitializeLocal(center, laserAxis, region.MaxInt[axis] - region.MinInt[axis], movementDirection, oscillateLen, laserRadius);
 
                 if (axis == 1) {
                     laser.GenRandomDir();
@@ -850,7 +865,7 @@ public class BSPGenerator : MonoBehaviour {
                     laserObj.transform.SetParent(generatedRoot, false);
 
                     Laser laser = laserObj.GetComponent<Laser>();
-                    laser.InitializeBetweenLocalEndpoints(pointA, pointB, Vector3.zero, 0f);
+                    laser.InitializeBetweenLocalEndpoints(pointA, pointB, Vector3.zero, 0f, laserRadius);
                     region.Objs.Add(laserObj);
                 }
             }
@@ -969,6 +984,90 @@ public class BSPGenerator : MonoBehaviour {
         wall.GetComponent<Collider>().material = wallPhysicMaterial;
         wall.GetComponent<Renderer>().sharedMaterial = mat;
         return wall;
+    }
+
+    private void GenerateCentralRoom() {
+        int cnt = 0;
+        int it = 0;
+        float minLaserLen = 100f;
+        // Generate lasers spanning across central room
+        while (it < 10000 && cnt < centralLasers) {
+            int ind1 = UnityEngine.Random.Range(0, centralWallPoints.Count);
+            int ind2 = UnityEngine.Random.Range(0, centralWallPoints.Count);
+            Vector3 pointA = centralWallPoints[ind1];
+            Vector3 pointB = centralWallPoints[ind2];
+            Vector3 diff = pointB - pointA;
+            if (Mathf.Abs(diff[0]) > minLaserLen && Mathf.Abs(diff[1]) > minLaserLen && Mathf.Abs(diff[2]) > minLaserLen) {
+                GameObject laserObj = Instantiate(laserPrefab);
+                laserObj.transform.SetParent(generatedRoot, false);
+
+                Laser laser = laserObj.GetComponent<Laser>();
+                laser.InitializeBetweenLocalEndpoints(pointA, pointB, Vector3.zero, 0f, centralLaserRadius);
+                cnt++;
+            }
+            it++;
+        }
+
+        // Add central light (killswitch at the center of the data center)
+        Vector3 center = (boundsMin + boundsMax) * 0.5f;
+        GameObject coreLight = Instantiate(coreLightPrefab);
+        coreLight.transform.SetParent(generatedRoot, false);
+        coreLight.transform.localPosition = center;
+
+        center[1] -= 10f;
+        GenerateCentralPlatforms(center, platformHeightDifference, platformSize, platformGap, platformMaterial);
+    }
+
+    private void GenerateCentralPlatforms(Vector3 center, float heightDifference, Vector3 platformSize, float horizontalGap, Material material) {
+        GameObject central = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        central.name = "Central Platform";
+        central.transform.SetParent(generatedRoot, false);
+        central.transform.localPosition = center;
+        central.transform.localScale = platformSize;
+        central.GetComponent<Renderer>().sharedMaterial = material;
+
+        heightDifference = Mathf.Max(0.01f, heightDifference);
+        horizontalGap = Mathf.Max(0f, horizontalGap);
+
+        float step = platformSize.x + horizontalGap;
+        Vector3 halfSize = platformSize * 0.5f;
+        Vector3 position = center;
+        Vector3[] directions = { Vector3.right, Vector3.forward, Vector3.left, Vector3.back };
+
+        int directionIndex = 0;
+        int segmentLength = 1;
+        int segmentsAtCurrentLength = 0;
+        int segmentProgress = 0;
+        int platformIndex = 0;
+
+        while (true) {
+            position += directions[directionIndex] * step;
+            position.y -= heightDifference;
+
+            bool inside = IsInsideBounds(position - halfSize, innerMin, innerMax) && IsInsideBounds(position + halfSize, innerMin, innerMax);
+            if (!inside) break;
+
+            platformIndex++;
+            GameObject platform = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            platform.name = $"Square Spiral Platform {platformIndex}";
+            platform.transform.SetParent(generatedRoot, false);
+            platform.transform.localPosition = position;
+            platform.transform.localScale = platformSize;
+            platform.GetComponent<Renderer>().sharedMaterial = material;
+
+            segmentProgress++;
+            if (segmentProgress >= segmentLength) {
+                segmentProgress = 0;
+                directionIndex = (directionIndex + 1) % directions.Length;
+                segmentsAtCurrentLength++;
+
+                // Increase the run length after every two 90-degree turns.
+                if (segmentsAtCurrentLength == 2) {
+                    segmentLength += turnIncrease;
+                    segmentsAtCurrentLength = 0;
+                }
+            }
+        }
     }
 
     public void SetGameplayActive(Region region, bool active) {
