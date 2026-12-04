@@ -31119,14 +31119,13 @@ MonoBehaviour:
   spawn: {fileID: 1385896678}
   boundsMin: {x: 0, y: 0, z: 0}
   boundsMax: {x: 400, y: 320, z: 400}
-  outerRemoveBorder: 0.05
+  outerRemoveBorder: 0
   innerRemoveBorder: 0.25
   minWidth: 30
   minHeight: 16
   minDepth: 30
   activationDist2: 100
   updateInterval: 0.5
-  adjacencyEpsilon: 0.001
   minFaceOverlap: 5
   wallThickness: 0.2
   openingSize: {x: 3, y: 3}
@@ -31134,6 +31133,7 @@ MonoBehaviour:
   placeGranularity: 10
   rampLength: 8
   minRampHeight: 0.5
+  ladderExtraHeight: 1
   laserRadius: 0.1
   oscillateLen: 6
   laserHeight: 1
@@ -31141,11 +31141,12 @@ MonoBehaviour:
   stillLasersPerAxis: 2
   centralLasers: 25
   centralLaserRadius: 0.5
-  platformSize: {x: 15, y: 0.5, z: 15}
+  platformSize: {x: 20, y: 0.5, z: 20}
   platformHeightDifference: 2
   platformGap: 2
-  turnIncrease: 2
-  platformMaterial: {fileID: 2100000, guid: e5f276785176fc64a8b1f5c941573026, type: 2}
+  killswitchYOffset: 10
+  turnIncrease: 1
+  platformMaterial: {fileID: 2100000, guid: 1ece3b589875df947bea02a53b9a61ed, type: 2}
   turretLen: 2
   standLen: 2
   seed: 67

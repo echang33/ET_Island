@@ -37,7 +37,6 @@ public class BSPGenerator : MonoBehaviour {
     private Region curRegion;
 
     [Header("Adjacency")]
-    [Min(0f)] public float adjacencyEpsilon = 0.001f;
     [Min(0f)] public float minFaceOverlap = 3f;
 
     [Header("Walls and Openings")]
@@ -46,9 +45,10 @@ public class BSPGenerator : MonoBehaviour {
     public float probCenterOpening = 0.5f;
     public int placeGranularity = 10;
 
-    [Header("Ramps")]
+    [Header("Ramps / Ladders")]
     public float rampLength = 2f;
     public float minRampHeight = 0.5f;
+    public float ladderExtraHeight = 1f;
 
     [Header("Lasers")]
     public float laserRadius = 0.1f;
@@ -64,7 +64,8 @@ public class BSPGenerator : MonoBehaviour {
     public Vector3 platformSize = new Vector3(15f, 0.5f, 15f);
     public float platformHeightDifference = 3f;
     public float platformGap = 1f;
-    public int turnIncrease = 3; // Determins wideness of spiral staircase
+    public float killswitchYOffset = 10f; // Y offset from center of labryinth where killswitch is generated
+    public int turnIncrease = 3; // Determines wideness of spiral staircase
     public Material platformMaterial;
 
     [Header("Obstacles")]
@@ -195,6 +196,7 @@ public class BSPGenerator : MonoBehaviour {
 
     private enum SplitAxis { X, Y, Z }
 
+    const float epsilon = 0.001f;
     private List<Region> leafRegions = new List<Region>();
     private System.Random layoutRandom;
     private Transform generatedRoot;
@@ -261,12 +263,25 @@ public class BSPGenerator : MonoBehaviour {
                 (p.x <= boxMax.x && p.y <= boxMax.y && p.z <= boxMax.z);
     }
 
+    private bool BoxesOverlap(Vector3 minA, Vector3 maxA, Vector3 minB, Vector3 maxB) {
+        return minA.x <= maxB.x && maxA.x >= minB.x &&
+            minA.y <= maxB.y && maxA.y >= minB.y &&
+            minA.z <= maxB.z && maxA.z >= minB.z;
+    }
+
+    // Returns if A is contained in B
+    private bool BoxContained(Vector3 minA, Vector3 maxA, Vector3 minB, Vector3 maxB) {
+        return minA.x >= minB.x && maxA.x <= maxB.x && 
+            minA.y >= minB.y && maxA.y <= maxB.y && 
+            minA.z >= minB.z && maxA.z <= maxB.z;
+    }
+
     // Leaves a rectangular "ring" of regions, hollowing out the center and border
     private void RemoveRegionsRing(Vector3 outerMin, Vector3 outerMax, Vector3 innerMin, Vector3 innerMax) {
         HashSet<Region> toRemove = new HashSet<Region>();
         foreach (Region region in leafRegions) {
-            bool inside = IsInsideBounds(region.Min, innerMin, innerMax) || IsInsideBounds(region.Max, innerMin, innerMax);
-            bool outside = !IsInsideBounds(region.Min, outerMin, outerMax) && !IsInsideBounds(region.Max, outerMin, outerMax);
+            bool inside = BoxesOverlap(region.Min, region.Max, innerMin, innerMax) || BoxContained(region.Min, region.Max, innerMin, innerMax);
+            bool outside = outerRemoveBorder > epsilon && !BoxContained(region.Min, region.Max, outerMin, outerMax);
 
             if (inside || outside) {
                 toRemove.Add(region);
@@ -408,8 +423,8 @@ public class BSPGenerator : MonoBehaviour {
         for (int axis = 0; axis < 3; axis++) {
             // To share a face, the max of one region must match with the min of the other region
             // on some axis.
-            bool aBeforeB = ApproximatelyEqual(a.Max[axis], b.Min[axis], adjacencyEpsilon);
-            bool bBeforeA = ApproximatelyEqual(b.Max[axis], a.Min[axis], adjacencyEpsilon);
+            bool aBeforeB = ApproximatelyEqual(a.Max[axis], b.Min[axis], epsilon);
+            bool bBeforeA = ApproximatelyEqual(b.Max[axis], a.Min[axis], epsilon);
 
             if (!aBeforeB && !bBeforeA) continue;
 
@@ -440,8 +455,8 @@ public class BSPGenerator : MonoBehaviour {
         for (int axis = 0; axis < 3; axis++) {
             // To share a face, the max of one region must match with the min of the other region
             // on some axis.
-            bool aBeforeB = ApproximatelyEqual(a.Max[axis], b.Min[axis], adjacencyEpsilon);
-            bool bBeforeA = ApproximatelyEqual(b.Max[axis], a.Min[axis], adjacencyEpsilon);
+            bool aBeforeB = ApproximatelyEqual(a.Max[axis], b.Min[axis], epsilon);
+            bool bBeforeA = ApproximatelyEqual(b.Max[axis], a.Min[axis], epsilon);
 
             if (!aBeforeB && !bBeforeA) continue;
 
@@ -630,7 +645,7 @@ public class BSPGenerator : MonoBehaviour {
         for (int i = 0; i < uCuts.Count - 1; i++) {
             float left = uCuts[i];
             float right = uCuts[i + 1];
-            if (right - left <= adjacencyEpsilon) continue;
+            if (right - left <= epsilon) continue;
 
             float midU = (left + right) * 0.5f;
 
@@ -681,7 +696,7 @@ public class BSPGenerator : MonoBehaviour {
                     Ladder ladder = ladderObj.AddComponent<Ladder>();
                     ladder.transform.SetParent(generatedRoot, false);
                     ladder.transform.localPosition = new Vector3((holeUMin + holeUMax) * 0.5f, region.Min[1], (holeVMin + holeVMax) * 0.5f);
-                    ladder.height = region.Max[1] - region.Min[1] + 2f;
+                    ladder.height = region.Max[1] - region.Min[1] + ladderExtraHeight;
                     ladder.GenerateLadder();
 
                     // Add opening as a covered location on floor, so other obstacles can't be generated into the ladder
@@ -1010,12 +1025,83 @@ public class BSPGenerator : MonoBehaviour {
 
         // Add central light (killswitch at the center of the data center)
         Vector3 center = (boundsMin + boundsMax) * 0.5f;
+        center[1] += killswitchYOffset;
         GameObject coreLight = Instantiate(coreLightPrefab);
         coreLight.transform.SetParent(generatedRoot, false);
         coreLight.transform.localPosition = center;
 
         center[1] -= 10f;
         GenerateCentralPlatforms(center, platformHeightDifference, platformSize, platformGap, platformMaterial);
+
+        // Generate ladders between exposed ceilings of adjacent rooms
+        for (int i = 0; i < leafRegions.Count; i++) {
+            Region reg1 = leafRegions[i];
+            if (reg1.MaxFaces[1].Exposed) {
+                for (int j = i + 1; j < leafRegions.Count; j++) {
+                    Region reg2 = leafRegions[j];
+                    if (reg2.MaxFaces[1].Exposed) {
+                        GenerateHeightDifferenceLadder(reg1, reg2, 3f, 50f);
+                    }
+                }
+            }
+        }
+    }
+
+    // Region a and b are assumed to both be regions with their ceiling face exposed to the central cavity.
+    // Generates a ladder on the ceiling of the lower region to the taller region.
+    private bool GenerateHeightDifferenceLadder(Region a, Region b, float minHeight, float maxHeight, float wallOffset = 0.5f) {
+        int axis = -1;
+        float plane = 0f;
+
+        // Find a shared X- or Z-normal face.
+        if (Mathf.Abs(a.Max.x - b.Min.x) <= epsilon || Mathf.Abs(b.Max.x - a.Min.x) <= epsilon) {
+            axis = 0;
+            plane = Mathf.Abs(a.Max.x - b.Min.x) <= epsilon ? a.Max.x : b.Max.x;
+        } else if (Mathf.Abs(a.Max.z - b.Min.z) <= epsilon || Mathf.Abs(b.Max.z - a.Min.z) <= epsilon) {
+            axis = 2;
+            plane = Mathf.Abs(a.Max.z - b.Min.z) <= epsilon ? a.Max.z : b.Max.z;
+        } else {
+            return false;
+        }
+
+        Region lower = a.Max.y <= b.Max.y ? a : b;
+        Region upper = lower == a ? b : a;
+        float heightDifference = upper.Max.y - lower.Max.y;
+        if (heightDifference < minHeight || heightDifference > maxHeight) {
+            return false;
+        }
+
+        // Find the horizontal overlap along the shared face.
+        int horizontalAxis = axis == 0 ? 2 : 0;
+        float overlapMin = Mathf.Max(lower.MinInt[horizontalAxis], upper.MinInt[horizontalAxis]);
+        float overlapMax = Mathf.Min(lower.MaxInt[horizontalAxis], upper.MaxInt[horizontalAxis]);
+        if (overlapMax <= overlapMin) {
+            return false;
+        }
+
+        float horizontalPosition = (overlapMin + overlapMax) * 0.5f;
+        Vector3 position = Vector3.zero;
+        position[horizontalAxis] = horizontalPosition;
+        position.y = lower.Max.y;
+
+        // Offset the ladder from the shared wall into the lower room.
+        if (axis == 0) {
+            position.x = Mathf.Abs(lower.Max.x - plane) <= epsilon ? plane - wallOffset : plane + wallOffset;
+        } else {
+            position.z = Mathf.Abs(lower.Max.z - plane) <= epsilon ? plane - wallOffset : plane + wallOffset;
+        }
+
+        GameObject ladderObj = new GameObject("CeilingLadder");
+        Ladder ladder = ladderObj.AddComponent<Ladder>();
+        ladder.transform.SetParent(generatedRoot, false);
+        ladder.transform.localPosition = position;
+        ladder.height = heightDifference + ladderExtraHeight;
+
+        // The ladder's width runs along local X. Rotate it so its width follows
+        // the horizontal direction of the shared face.
+        ladder.rotationY = axis == 0 ? 90f : 0f;
+        ladder.GenerateLadder();
+        return true;
     }
 
     private void GenerateCentralPlatforms(Vector3 center, float heightDifference, Vector3 platformSize, float horizontalGap, Material material) {
@@ -1035,7 +1121,7 @@ public class BSPGenerator : MonoBehaviour {
         Vector3[] directions = { Vector3.right, Vector3.forward, Vector3.left, Vector3.back };
 
         int directionIndex = 0;
-        int segmentLength = 1;
+        int segmentLength = turnIncrease;
         int segmentsAtCurrentLength = 0;
         int segmentProgress = 0;
         int platformIndex = 0;
@@ -1044,7 +1130,7 @@ public class BSPGenerator : MonoBehaviour {
             position += directions[directionIndex] * step;
             position.y -= heightDifference;
 
-            bool inside = IsInsideBounds(position - halfSize, innerMin, innerMax) && IsInsideBounds(position + halfSize, innerMin, innerMax);
+            bool inside = BoxContained(position - halfSize, position + halfSize, innerMin, innerMax);
             if (!inside) break;
 
             platformIndex++;
