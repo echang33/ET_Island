@@ -49,6 +49,7 @@ public class BSPGenerator : MonoBehaviour {
     public float rampLength = 2f;
     public float minRampHeight = 0.5f;
     public float ladderExtraHeight = 1f;
+    public float minLadderHeight = 3f;
 
     [Header("Lasers")]
     public float laserRadius = 0.1f;
@@ -66,8 +67,7 @@ public class BSPGenerator : MonoBehaviour {
     public float platformGap = 1f;
     public float killswitchYOffset = 10f; // Y offset from center of labryinth where killswitch is generated
     public int turnIncrease = 3; // Determines wideness of spiral staircase
-    public Material platformMaterial;
-
+    
     [Header("Obstacles")]
     public float turretLen = 2f;
     public float standLen = 2f;
@@ -81,9 +81,13 @@ public class BSPGenerator : MonoBehaviour {
     public Material doorMaterial;
     public List<Material> wallMaterials;
     public List<Material> floorMaterials;
+    public Material cavityWallMaterial;
+    public Material platformMaterial;
+
     [Header("Surface Physics")]
     public PhysicMaterial rampPhysicMaterial;
     public PhysicMaterial wallPhysicMaterial;
+    
     [Header("Texture Tiling")]
     [Tooltip("World units per texture repeat; must be nonzero.")]
     public float textureScale = 10.0f;
@@ -115,7 +119,6 @@ public class BSPGenerator : MonoBehaviour {
         public List<GameObject> Objs;
         // Whether or not scripts / colliders in Region are active (for optimization)
         public bool Active;
-        public bool HasLasers;
 
         public Region(Vector3 min, Vector3 max, float wallThickness) {
             Min = min;
@@ -133,7 +136,6 @@ public class BSPGenerator : MonoBehaviour {
             Puzzle = null;
             Objs = new List<GameObject>();
             Active = true;
-            HasLasers = true;
         }
 
         public Vector3 Size => Max - Min;
@@ -201,6 +203,7 @@ public class BSPGenerator : MonoBehaviour {
     private System.Random layoutRandom;
     private Transform generatedRoot;
     private List<Vector3> centralWallPoints = new List<Vector3>();
+    private Region spawnRoom;
 
     // Inner and outer borders of labryinth
     private Vector3 outerMin, outerMax, innerMin, innerMax;
@@ -237,11 +240,11 @@ public class BSPGenerator : MonoBehaviour {
                 corner = cur;
             }
         }
-        // No lasers in spawn room
-        corner.HasLasers = false;
+        spawnRoom = corner;
 
         // Generate rooms forming the labryinth
         GenerateRooms();
+        Physics.SyncTransforms();
         GenerateCentralRoom();
 
         // Deactivate all rooms (only load in nearby)
@@ -250,11 +253,11 @@ public class BSPGenerator : MonoBehaviour {
         }
 
         // Set player spawn point
-        Vector3 spawnPoint = corner.Center;
+        Vector3 spawnPoint = spawnRoom.Center;
         spawn.position = generatedRoot.TransformPoint(spawnPoint);
 
         // Set current room as spawn room
-        curRegion = corner;
+        curRegion = spawnRoom;
         SetCurRegionActive();
     }
 
@@ -633,6 +636,9 @@ public class BSPGenerator : MonoBehaviour {
         float uMin = region.Min[u], uMax = region.Max[u];
         float vMin = region.Min[v], vMax = region.Max[v];
         Material mat = (axis == 1 ? region.FloorMat : region.WallMat);
+        if (face.Exposed && cavityWallMaterial != null) {
+            mat = cavityWallMaterial;
+        }
 
         // Partition the face at every opening's U boundaries.
         List<float> uCuts = new List<float> { uMin, uMax };
@@ -689,6 +695,31 @@ public class BSPGenerator : MonoBehaviour {
         foreach (Edge edge in face.Edges) {
             float holeUMin = edge.OpeningMin[u]; float holeUMax = edge.OpeningMax[u];
             float holeVMin = edge.OpeningMin[v]; float holeVMax = edge.OpeningMax[v];
+            
+            // Draw doors for each opening
+            if (edge.Door == null) {
+                GameObject door = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                door.name = "Door";
+                door.transform.SetParent(generatedRoot, false);
+
+                Vector3 center = FaceCoordsTo3D(axis, u, v, edge.PlaneCoordinate, (holeUMin + holeUMax) * 0.5f, (holeVMin + holeVMax) * 0.5f);
+                Vector3 size = FaceCoordsTo3D(axis, u, v, edge.PlaneCoordinate, holeUMax - holeUMin, holeVMax - holeVMin);
+
+                // If door is facing outside / inside, thickness is half
+                bool borderDoor = edge.RegionB == null;
+                if (borderDoor) {
+                    center[axis] -= face.Dir * wallThickness * 0.5f;
+                }
+                size[axis] = wallThickness * (borderDoor ? 1f : 2f);
+
+                door.transform.localPosition = center;
+                door.transform.localRotation = Quaternion.identity;
+                door.transform.localScale = size;
+                door.GetComponent<Renderer>().sharedMaterial = doorMaterial;
+
+                edge.Door = door;
+            }
+
             if (axis == 1) {
                 // Generate ladder to ceiling opening
                 if (face.Dir > 0) {
@@ -703,11 +734,12 @@ public class BSPGenerator : MonoBehaviour {
                     Face floor = region.MinFaces[1];
                     floor.Covered.Add(new Rect(holeUMin, holeVMin, holeUMax - holeUMin, holeVMax - holeVMin));
 
-                    region.Objs.Add(ladderObj);
+                    if (!region.MaxFaces[1].Exposed) {
+                        region.Objs.Add(ladderObj);
+                    }
                 }
             } else {
                 // Generate ramps to elevated openings.
-
                 // Determine the horizontal width and bottom of the opening.
                 float rampWidth;
                 float openingBottom;
@@ -762,35 +794,6 @@ public class BSPGenerator : MonoBehaviour {
                 floor.Covered.Add(baseRect);
 
                 region.Objs.Add(ramp);
-            }
-
-            // Draw doors for each opening
-            if (edge.Door == null) {
-                GameObject door = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                door.name = "Door";
-                door.transform.SetParent(generatedRoot, false);
-
-                Vector3 center = FaceCoordsTo3D(axis, u, v, edge.PlaneCoordinate, (holeUMin + holeUMax) * 0.5f, (holeVMin + holeVMax) * 0.5f);
-                Vector3 size = FaceCoordsTo3D(axis, u, v, edge.PlaneCoordinate, holeUMax - holeUMin, holeVMax - holeVMin);
-
-                // If door is facing outside / inside, thickness is half
-                bool borderDoor = edge.RegionB == null;
-                if (borderDoor) {
-                    center[axis] -= face.Dir * wallThickness * 0.5f;
-                }
-                size[axis] = wallThickness * (borderDoor ? 1f : 2f);
-
-                door.transform.localPosition = center;
-                door.transform.localRotation = Quaternion.identity;
-                door.transform.localScale = size;
-                door.GetComponent<Renderer>().sharedMaterial = doorMaterial;
-
-                edge.Door = door;
-                // Only add non border edges to be tracked. Border edges to
-                // central cavity are always loaded in.
-                if (edge.RegionA != null && edge.RegionB != null) {
-                    region.Objs.Add(door);
-                }
             }
         }
     }
@@ -908,18 +911,21 @@ public class BSPGenerator : MonoBehaviour {
         region.Puzzle = activator;
         region.Objs.Add(puzzleStand);
 
-        // Generate turrets
-        for (int i = 0; i < 3; i++) {
-            PlaceObjOnFace(floor, turretLen, turretLen, out placement);
-            center = new Vector3(placement.x, floorY, placement.y);
-            GameObject turret = Instantiate(turretPrefab);
-            turret.transform.SetParent(generatedRoot, false);
-            turret.transform.localPosition = center;
-            EnemyFSM fsm = turret.GetComponent<EnemyFSM>();
-            region.Turrets.Add(fsm);
-        }
+        // Don't generate obstacles in spawn room to prevent spawn killing
+        if (region != spawnRoom) {
+            // Generate turrets
+            for (int i = 0; i < 3; i++) {
+                PlaceObjOnFace(floor, turretLen, turretLen, out placement);
+                center = new Vector3(placement.x, floorY, placement.y);
+                GameObject turret = Instantiate(turretPrefab);
+                turret.transform.SetParent(generatedRoot, false);
+                turret.transform.localPosition = center;
+                EnemyFSM fsm = turret.GetComponentInChildren<EnemyFSM>();
+                region.Turrets.Add(fsm);
+                region.Objs.Add(turret);
+            }
 
-        if (region.HasLasers) {
+            // Generate lasers
             bool laserType = (UnityEngine.Random.Range(0, 2) == 1);
             GenerateLasers(region, laserType);
         }
@@ -931,6 +937,7 @@ public class BSPGenerator : MonoBehaviour {
         Vector3 lightPos = region.Center;
         lightPos.y = region.Max.y - wallThickness - 0.5f;
         roomLight.transform.localPosition = lightPos;
+        region.Objs.Add(roomLight);
     }
 
     // Called by puzzle activator on success. Opens doors and deactivates turrets.
@@ -1036,7 +1043,7 @@ public class BSPGenerator : MonoBehaviour {
         coreLight.transform.SetParent(generatedRoot, false);
         coreLight.transform.localPosition = center;
 
-        center[1] -= 10f;
+        center[1] -= 5f;
         GenerateCentralPlatforms(center, platformHeightDifference, platformSize, platformGap, platformMaterial);
 
         // Generate ladders between exposed ceilings of adjacent rooms
@@ -1046,7 +1053,7 @@ public class BSPGenerator : MonoBehaviour {
                 for (int j = i + 1; j < leafRegions.Count; j++) {
                     Region reg2 = leafRegions[j];
                     if (reg2.MaxFaces[1].Exposed) {
-                        GenerateHeightDifferenceLadder(reg1, reg2, 3f, 50f);
+                        GenerateHeightDifferenceLadder(reg1, reg2);
                     }
                 }
             }
@@ -1055,7 +1062,7 @@ public class BSPGenerator : MonoBehaviour {
 
     // Region a and b are assumed to both be regions with their ceiling face exposed to the central cavity.
     // Generates a ladder on the ceiling of the lower region to the taller region.
-    private bool GenerateHeightDifferenceLadder(Region a, Region b, float minHeight, float maxHeight, float wallOffset = 0.5f) {
+    private bool GenerateHeightDifferenceLadder(Region a, Region b, float wallOffset = 0.5f) {
         int axis = -1;
         float plane = 0f;
 
@@ -1073,7 +1080,7 @@ public class BSPGenerator : MonoBehaviour {
         Region lower = a.Max.y <= b.Max.y ? a : b;
         Region upper = lower == a ? b : a;
         float heightDifference = upper.Max.y - lower.Max.y;
-        if (heightDifference < minHeight || heightDifference > maxHeight) {
+        if (heightDifference < minLadderHeight || heightDifference > 50f) {
             return false;
         }
 
@@ -1111,17 +1118,6 @@ public class BSPGenerator : MonoBehaviour {
     }
 
     private void GenerateCentralPlatforms(Vector3 center, float heightDifference, Vector3 platformSize, float horizontalGap, Material material) {
-        GameObject central = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        central.name = "Central Platform";
-        central.transform.SetParent(generatedRoot, false);
-        central.transform.localPosition = center;
-        central.transform.localScale = platformSize;
-        central.GetComponent<Renderer>().sharedMaterial = material;
-
-        heightDifference = Mathf.Max(0.01f, heightDifference);
-        horizontalGap = Mathf.Max(0f, horizontalGap);
-
-        float step = platformSize.x + horizontalGap;
         Vector3 halfSize = platformSize * 0.5f;
         Vector3 position = center;
         Vector3[] directions = { Vector3.right, Vector3.forward, Vector3.left, Vector3.back };
@@ -1135,7 +1131,7 @@ public class BSPGenerator : MonoBehaviour {
         int platformIndex = 0;
 
         while (true) {
-            position += directions[directionIndex] * step;
+            position += directions[directionIndex] * (platformSize.x + horizontalGap);
             position.y -= heightDifference;
 
             bool inside = BoxContained(position - halfSize, position + halfSize, innerMin, innerMax);
@@ -1169,54 +1165,48 @@ public class BSPGenerator : MonoBehaviour {
         if (platformIndex == 0) return;
 
         // Place the ladder just beyond the last platform's side.
-        float sideExtent = lastDirection.x != 0f ? halfSize.x : halfSize.z;
-        Vector3 ladderPosition = lastPosition + lastDirection * (sideExtent + 0.1f);
+        float sideExtent = Mathf.Abs(lastDirection.x) > epsilon ? halfSize.x : halfSize.z;
+        Vector3 ladderPosition = lastPosition + lastDirection * (sideExtent + 0.5f);
 
         // Raycast in world space, from above the platform, down to the first collider.
-        Vector3 rayOrigin = generatedRoot.TransformPoint(ladderPosition + Vector3.up * 1000f);
+        Vector3 rayOrigin = generatedRoot.TransformPoint(ladderPosition);
         if (!Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, Mathf.Infinity)) {
             Debug.LogWarning("Could not find a surface below the last spiral platform for the ladder.");
             return;
         }
-
+        
         Vector3 hitLocalPosition = generatedRoot.InverseTransformPoint(hit.point);
-        GameObject ladderObject = Instantiate(ladderPrefab, generatedRoot);
-        ladderObject.transform.localPosition = hitLocalPosition;
-
-        Ladder ladder = ladderObject.GetComponent<Ladder>();
-        if (ladder == null) {
-            Debug.LogError("Ladder prefab is missing a Ladder component.");
-            Destroy(ladderObject);
-            return;
-        }
-
         float platformTopY = lastPosition.y + halfSize.y;
-        ladder.height = platformTopY - hitLocalPosition.y + ladderExtraHeight;
-        if (ladder.height <= 0f) {
-            Destroy(ladderObject);
-            return;
+        float diffY = platformTopY - hitLocalPosition.y;
+        if (diffY > minLadderHeight) {
+            GameObject ladderObj = new GameObject("PlatformLadder");
+            Ladder ladder = ladderObj.AddComponent<Ladder>();
+            ladder.transform.SetParent(generatedRoot, false);
+            ladder.transform.localPosition = hitLocalPosition;
+            ladder.height = diffY + ladderExtraHeight;
+            
+            // Rotate the ladder so its width follows the platform side.
+            ladder.rotationY = lastDirection.x != 0f ? 90f : 0f;
+            ladder.GenerateLadder();
         }
-
-        // Rotate the ladder so its width follows the platform side.
-        ladder.rotationY = lastDirection.x != 0f ? 90f : 0f;
-        ladder.GenerateLadder();
     }
 
     public void SetGameplayActive(Region region, bool active) {
-        if (region.Active == active) {
-            return;
-        }
+        region.Active = active;
+        
         foreach (GameObject obj in region.Objs) {
             if (obj != null) {
                 obj.SetActive(active);
             }
         }
 
-        foreach (EnemyFSM turret in region.Turrets) {
-            turret.gameObject.SetActive(active);
+        foreach (Edge edge in region.Edges) {
+            if (edge.Door != null && edge.RegionA != null && edge.RegionB != null) {
+                // For doors, only consider ones that connect two rooms (doors connecting to central cavity always active).
+                // The door is active if either neighboring region is.
+                edge.Door.SetActive(edge.RegionA.Active || edge.RegionB.Active);
+            }
         }
-        region.Puzzle.gameObject.SetActive(active);
-        region.Active = active;
     }
 
     public float DistanceToRegion(Region region, Vector3 pos) {
