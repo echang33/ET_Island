@@ -21387,7 +21387,7 @@ PrefabInstance:
     - target: {fileID: 644294175050662914, guid: d12ce268c087d8743ad08b4ed9e880ba,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.55
+      value: -2.58692
       objectReference: {fileID: 0}
     - target: {fileID: 644294175050662914, guid: d12ce268c087d8743ad08b4ed9e880ba,
         type: 3}
@@ -44346,7 +44346,7 @@ MonoBehaviour:
   respawnDelay: 1
   normalSpawn: {fileID: 16920974}
   alternateSpawn: {fileID: 1385896678}
-  useAlternateSpawn: 1
+  useAlternateSpawn: 0
   deathText: {fileID: 412257422}
   gameOverPanel: {fileID: 2052113080}
   gameOverRestartButton: {fileID: 688642533}

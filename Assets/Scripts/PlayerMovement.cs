@@ -290,7 +290,6 @@ public class PlayerMovement : MonoBehaviour {
 
     public void OnJump(InputValue value) {
         jumpHeld = value.isPressed;
-        animator.SetBool("isJumping", true);
     }
 
     void Update() {
@@ -380,6 +379,11 @@ public class PlayerMovement : MonoBehaviour {
         if (jumpHeld && grounded) {
             playerBody.velocity = new Vector3(playerBody.velocity.x, 0f, playerBody.velocity.z);
             playerBody.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+            // Signal each actual takeoff, including another jump immediately on
+            // landing. A trigger restarts Jump even if its bool stayed true.
+            animator.SetBool("isJumping", true);
+            animator.ResetTrigger("Jump");
+            animator.SetTrigger("Jump");
             if (jumpGrunt != null && (playerLife == null || !playerLife.IsDead)) {
                 // Jump vocals take priority; never layer two player grunts.
                 sprintAudioSource.Stop();
@@ -390,7 +394,7 @@ public class PlayerMovement : MonoBehaviour {
                     + Mathf.Max(0.01f, sprintGruntInterval);
             }
         }
-        else if (animator.GetBool("isJumping") && playerBody.velocity.y <= 0f && grounded)
+        else if (grounded)
         {
             animator.SetBool("isJumping", false);
         }
