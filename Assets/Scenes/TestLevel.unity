@@ -31120,7 +31120,7 @@ MonoBehaviour:
   boundsMin: {x: 0, y: 0, z: 0}
   boundsMax: {x: 400, y: 320, z: 400}
   outerRemoveBorder: 0
-  innerRemoveBorder: 0.25
+  innerRemoveBorder: 0.2
   minWidth: 30
   minHeight: 16
   minDepth: 30
@@ -31141,11 +31141,11 @@ MonoBehaviour:
   stillLasersPerAxis: 2
   centralLasers: 25
   centralLaserRadius: 0.5
-  platformSize: {x: 20, y: 0.5, z: 20}
+  platformSize: {x: 15, y: 0.5, z: 15}
   platformHeightDifference: 2
-  platformGap: 2
+  platformGap: 7
   killswitchYOffset: 10
-  turnIncrease: 1
+  turnIncrease: 2
   platformMaterial: {fileID: 2100000, guid: 1ece3b589875df947bea02a53b9a61ed, type: 2}
   turretLen: 2
   standLen: 2
