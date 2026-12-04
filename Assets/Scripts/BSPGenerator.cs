@@ -5,6 +5,7 @@
  */
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -75,6 +76,11 @@ public class BSPGenerator : MonoBehaviour {
     [Header("Randomness")]
     [Tooltip("Seeds both random generators so the same settings reproduce the room layout.")]
     public int seed = 42;
+
+    [Header("Background Loading")]
+    [Tooltip("Approximate milliseconds of generation work per frame during the opening.")]
+    [Min(1f)] public float generationFrameBudgetMs = 4f;
+    public bool IsGenerated { get; private set; }
 
     [Header("Materials")]
     public Material rampMaterial;
@@ -206,26 +212,40 @@ public class BSPGenerator : MonoBehaviour {
     private Vector3 outerMin, outerMax, innerMin, innerMax;
 
     private void Awake() {
-        // Geometry is generated in Awake, before GameManager.Start reads the spawn marker.
-        UnityEngine.Random.InitState(seed);
-        layoutRandom = new System.Random(seed);
-        Generate();
+        // Direct Play mode still builds before GameManager.Start reads the spawn.
+        // The opening loader instead builds while this scene is inactive.
+        if (!GameplayPreloader.IsPreloading(gameObject.scene)) Generate();
     }
 
     public void Generate() {
+        var pending = new Stack<IEnumerator>();
+        pending.Push(GenerateOverFrames());
+        while (pending.Count > 0) {
+            IEnumerator routine = pending.Peek();
+            if (!routine.MoveNext()) pending.Pop();
+            else if (routine.Current is IEnumerator nested) pending.Push(nested);
+        }
+    }
+
+    public IEnumerator GenerateOverFrames() {
+        if (IsGenerated) yield break;
+        UnityEngine.Random.InitState(seed);
+        layoutRandom = new System.Random(seed);
         // Use BSP to generate irregularly shaped rectangular rooms
-        SplitRecursively(new Region(boundsMin, boundsMax, wallThickness));
-        CreateFaces();
+        yield return SplitOverFrames(new Region(boundsMin, boundsMax, wallThickness));
+        yield return CreateFacesOverFrames();
 
         // Hollow out center and remove outer ring or regions
         outerMin = boundsMin + (boundsMax - boundsMin) * outerRemoveBorder;
         outerMax = boundsMin + (boundsMax - boundsMin) * (1 - outerRemoveBorder);
         innerMin = boundsMin + (boundsMax - boundsMin) * innerRemoveBorder;
         innerMax = boundsMin + (boundsMax - boundsMin) * (1 - innerRemoveBorder);
-        RemoveRegionsRing(outerMin, outerMax, innerMin, innerMax);
+        yield return RemoveRegionsRingOverFrames(outerMin, outerMax, innerMin, innerMax);
+        if (leafRegions.Count == 0)
+            throw new InvalidOperationException("The BSP settings removed every room.");
 
         // Create graph, where edges connect rooms that share a face
-        BuildAdjacencyGraph();
+        yield return BuildAdjacencyGraphOverFrames();
 
         // Find corner room (player spawns there)
         Region corner = leafRegions[0];
@@ -241,12 +261,17 @@ public class BSPGenerator : MonoBehaviour {
         corner.HasLasers = false;
 
         // Generate rooms forming the labryinth
-        GenerateRooms();
-        GenerateCentralRoom();
+        yield return GenerateRoomsOverFrames();
+        yield return GenerateCentralRoomOverFrames();
 
         // Deactivate all rooms (only load in nearby)
+        double batchStart = Time.realtimeSinceStartupAsDouble;
         foreach (Region region in leafRegions) {
             SetGameplayActive(region, false);
+            if (ShouldYieldGeneration(batchStart)) {
+                yield return null;
+                batchStart = Time.realtimeSinceStartupAsDouble;
+            }
         }
 
         // Set player spawn point
@@ -256,6 +281,12 @@ public class BSPGenerator : MonoBehaviour {
         // Set current room as spawn room
         curRegion = corner;
         SetCurRegionActive();
+        IsGenerated = true;
+    }
+
+    private bool ShouldYieldGeneration(double batchStart) {
+        return Time.realtimeSinceStartupAsDouble - batchStart
+            >= Mathf.Max(1f, generationFrameBudgetMs) / 1000f;
     }
 
     private bool IsInsideBounds(Vector3 p, Vector3 boxMin, Vector3 boxMax) {
@@ -277,9 +308,14 @@ public class BSPGenerator : MonoBehaviour {
     }
 
     // Leaves a rectangular "ring" of regions, hollowing out the center and border
-    private void RemoveRegionsRing(Vector3 outerMin, Vector3 outerMax, Vector3 innerMin, Vector3 innerMax) {
+    private IEnumerator RemoveRegionsRingOverFrames(Vector3 outerMin, Vector3 outerMax, Vector3 innerMin, Vector3 innerMax) {
+        double batchStart = Time.realtimeSinceStartupAsDouble;
         HashSet<Region> toRemove = new HashSet<Region>();
         foreach (Region region in leafRegions) {
+            if (ShouldYieldGeneration(batchStart)) {
+                yield return null;
+                batchStart = Time.realtimeSinceStartupAsDouble;
+            }
             bool inside = BoxesOverlap(region.Min, region.Max, innerMin, innerMax) || BoxContained(region.Min, region.Max, innerMin, innerMax);
             bool outside = outerRemoveBorder > epsilon && !BoxContained(region.Min, region.Max, outerMin, outerMax);
 
@@ -300,28 +336,39 @@ public class BSPGenerator : MonoBehaviour {
     }
 
     // BSP generation
-    private void SplitRecursively(Region region) {
-        List<SplitAxis> available = new List<SplitAxis>();
-        Vector3 size = region.Size;
+    private IEnumerator SplitOverFrames(Region initialRegion) {
+        var pending = new Stack<Region>();
+        pending.Push(initialRegion);
+        double batchStart = Time.realtimeSinceStartupAsDouble;
+        while (pending.Count > 0) {
+            if (ShouldYieldGeneration(batchStart)) {
+                yield return null;
+                batchStart = Time.realtimeSinceStartupAsDouble;
+            }
+            Region region = pending.Pop();
+            List<SplitAxis> available = new List<SplitAxis>();
+            Vector3 size = region.Size;
 
-        // Find which axes can be split (after split no dimension should go below min thresholds)
-        if (size.x >= 2f * minWidth) available.Add(SplitAxis.X);
-        if (size.y >= 2f * minHeight) available.Add(SplitAxis.Y);
-        if (size.z >= 2f * minDepth) available.Add(SplitAxis.Z);
+            // Find which axes can be split (after split no dimension should go below min thresholds)
+            if (size.x >= 2f * minWidth) available.Add(SplitAxis.X);
+            if (size.y >= 2f * minHeight) available.Add(SplitAxis.Y);
+            if (size.z >= 2f * minDepth) available.Add(SplitAxis.Z);
 
-        // No splits left means this is a final leaf region
-        if (available.Count == 0) {
-            // Randomly pick floor and wall materials
-            region.FloorMat = floorMaterials[layoutRandom.Next(floorMaterials.Count)];
-            region.WallMat = wallMaterials[layoutRandom.Next(wallMaterials.Count)];
-            leafRegions.Add(region);
-            return;
+            // No splits left means this is a final leaf region
+            if (available.Count == 0) {
+                // Randomly pick floor and wall materials
+                region.FloorMat = floorMaterials[layoutRandom.Next(floorMaterials.Count)];
+                region.WallMat = wallMaterials[layoutRandom.Next(wallMaterials.Count)];
+                leafRegions.Add(region);
+                continue;
+            }
+
+            Split(region, available[layoutRandom.Next(available.Count)], out Region first, out Region second);
+
+            // Preserve the original depth-first traversal and seeded layout.
+            pending.Push(second);
+            pending.Push(first);
         }
-
-        Split(region, available[layoutRandom.Next(available.Count)], out Region first, out Region second);
-
-        SplitRecursively(first);
-        SplitRecursively(second);
     }
 
     // Splits one region along specified axis. Split coordinate chosen uniform at random within valid range
@@ -365,8 +412,13 @@ public class BSPGenerator : MonoBehaviour {
     }
 
     // Create graph where each region is a node, and edges connect regions that touch on a face
-    private void BuildAdjacencyGraph() {
+    private IEnumerator BuildAdjacencyGraphOverFrames() {
+        double batchStart = Time.realtimeSinceStartupAsDouble;
         for (int i = 0; i < leafRegions.Count; i++) {
+            if (ShouldYieldGeneration(batchStart)) {
+                yield return null;
+                batchStart = Time.realtimeSinceStartupAsDouble;
+            }
             for (int j = i + 1; j < leafRegions.Count; j++) {
                 Region a = leafRegions[i];
                 Region b = leafRegions[j];
@@ -403,8 +455,13 @@ public class BSPGenerator : MonoBehaviour {
     }
 
     // Create Face objects for each room
-    private void CreateFaces() {
+    private IEnumerator CreateFacesOverFrames() {
+        double batchStart = Time.realtimeSinceStartupAsDouble;
         for (int i = 0; i < leafRegions.Count; i++) {
+            if (ShouldYieldGeneration(batchStart)) {
+                yield return null;
+                batchStart = Time.realtimeSinceStartupAsDouble;
+            }
             Region region = leafRegions[i];
             for (int axis = 0; axis < 3; axis++) {
                 // Create Face objects for each region
@@ -545,7 +602,8 @@ public class BSPGenerator : MonoBehaviour {
     }
 
     // Generate labryinth rooms
-    private void GenerateRooms() {
+    private IEnumerator GenerateRoomsOverFrames() {
+        double batchStart = Time.realtimeSinceStartupAsDouble;
         GameObject root = new GameObject("Generated Labryinth");
         generatedRoot = root.transform;
         generatedRoot.SetParent(transform, false);
@@ -560,8 +618,16 @@ public class BSPGenerator : MonoBehaviour {
                 // Generate room faces
                 GenerateRoomFace(region.MinFaces[axis]);
                 GenerateRoomFace(region.MaxFaces[axis]);
+                if (ShouldYieldGeneration(batchStart)) {
+                    yield return null;
+                    batchStart = Time.realtimeSinceStartupAsDouble;
+                }
             }
             GenerateRoomObstacles(region);
+            if (ShouldYieldGeneration(batchStart)) {
+                yield return null;
+                batchStart = Time.realtimeSinceStartupAsDouble;
+            }
         }
     }
 
@@ -1001,7 +1067,8 @@ public class BSPGenerator : MonoBehaviour {
         return wall;
     }
 
-    private void GenerateCentralRoom() {
+    private IEnumerator GenerateCentralRoomOverFrames() {
+        double batchStart = Time.realtimeSinceStartupAsDouble;
         int cnt = 0;
         int it = 0;
         float minLaserLen = 100f;
@@ -1021,6 +1088,10 @@ public class BSPGenerator : MonoBehaviour {
                 cnt++;
             }
             it++;
+            if (ShouldYieldGeneration(batchStart)) {
+                yield return null;
+                batchStart = Time.realtimeSinceStartupAsDouble;
+            }
         }
 
         // Add central light (killswitch at the center of the data center)
@@ -1036,6 +1107,10 @@ public class BSPGenerator : MonoBehaviour {
         // Generate ladders between exposed ceilings of adjacent rooms
         for (int i = 0; i < leafRegions.Count; i++) {
             Region reg1 = leafRegions[i];
+            if (ShouldYieldGeneration(batchStart)) {
+                yield return null;
+                batchStart = Time.realtimeSinceStartupAsDouble;
+            }
             if (reg1.MaxFaces[1].Exposed) {
                 for (int j = i + 1; j < leafRegions.Count; j++) {
                     Region reg2 = leafRegions[j];

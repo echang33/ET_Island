@@ -278,3 +278,7 @@ Muzzle flash demo: https://github.com/user-attachments/assets/e1ef4e41-37aa-485d
 
 
 In this town: youtube.com/watch?v=Ja7Ffpio8ng
+Voiceover: 
+* Voice Sample: https://www.youtube.com/watch?v=vQjmCpPSNyM
+* Background Remover: https://uvrvocalremover.com/
+* Text to speech generator: https://www.youtube.com/watch?v=vQjmCpPSNyM

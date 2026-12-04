@@ -294,9 +294,22 @@ MonoBehaviour:
 
     It''s time to pull the plug.'
   typingSpeed: 0.04
+  narrationClips:
+  - {fileID: 8300000, guid: 0d0dfb8a0c453ff41917a2022425a2ab, type: 3}
+  - {fileID: 8300000, guid: 89030a931114e17489d5e66cc208aa79, type: 3}
+  - {fileID: 8300000, guid: aceb42bf5426c214891a35304c66895b, type: 3}
+  - {fileID: 8300000, guid: 853a71a060ed188448d5f8a3ffda3aef, type: 3}
+  - {fileID: 8300000, guid: fb38ab27cf1877d419eff22b15526cce, type: 3}
+  - {fileID: 8300000, guid: d8169f559a3ad2e4b892f572e252a8b8, type: 3}
+  - {fileID: 8300000, guid: bacb29ed3e46c564280fd481f82cfd24, type: 3}
+  finalNarrationContinuation: {fileID: 8300000, guid: 71933455595820440b8b2126c273805a, type: 3}
+  narrationMixerGroup: {fileID: 901410000000000001, guid: 6a5dcd593513a0f4abd46d7093a1f10b, type: 2}
+  narrationVolume: 1
+  backgroundMusic: {fileID: 2074100002}
+  musicDuringNarration: 0.35
   fadeDuration: 1.5
   logoHoldTime: 3
-  nextScene: PuzzleScene
+  nextScene: TestLevel
 --- !u!4 &390927982
 Transform:
   m_ObjectHideFlags: 0
