@@ -46,7 +46,7 @@ public class TrainingStartup : MonoBehaviour {
         RectTransform rect = promptObject.GetComponent<RectTransform>();
         rect.SetParent(transform, false);
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
-        rect.anchoredPosition = new Vector2(0f, 24f);
+        rect.anchoredPosition = new Vector2(0f, 48f);
         rect.sizeDelta = new Vector2(550f, 36f);
         TextMeshProUGUI prompt = promptObject.AddComponent<TextMeshProUGUI>();
         if (referenceText != null) prompt.font = referenceText.font;

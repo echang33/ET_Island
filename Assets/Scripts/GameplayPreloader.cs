@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 
 // Owned by the opening scene. Gameplay stays inactive until its generators finish
@@ -15,6 +16,7 @@ public class GameplayPreloader : MonoBehaviour
     private bool[] rootStates;
     private readonly List<BSPGenerator> generators = new List<BSPGenerator>();
     private readonly List<AudioSource> startupAudio = new List<AudioSource>();
+    private readonly List<EventSystem> suspendedOpeningEventSystems = new List<EventSystem>();
     private bool enteredGameplay;
     private bool quitting;
     private bool started;
@@ -46,24 +48,40 @@ public class GameplayPreloader : MonoBehaviour
             yield break;
         }
 
-        // Let the opening display a frame before scene loading begins.
-        yield return null;
         pendingScene = targetScene;
         openingCursorLock = Cursor.lockState;
         openingCursorVisible = Cursor.visible;
-        SceneManager.sceneLoaded += HideLoadedGameplay;
-        AsyncOperation loading = null;
-        try
+        SceneManager.SetActiveScene(gameObject.scene);
+
+        // Reuse TestLevel if both scenes were opened together in the Editor.
+        // Loading another copy would leave the original EventSystem active.
+        Scene existingScene = SceneManager.GetSceneByName(targetScene);
+        if (!existingScene.IsValid()) existingScene = SceneManager.GetSceneByPath(targetScene);
+        if (existingScene.IsValid() && existingScene.isLoaded && existingScene != gameObject.scene)
         {
-            loading = SceneManager.LoadSceneAsync(targetScene, LoadSceneMode.Additive);
+            HideLoadedGameplay(existingScene, LoadSceneMode.Additive);
         }
-        catch (Exception error)
+        else
         {
-            Fail(error);
+            // Let the opening display a frame before scene loading begins.
+            yield return null;
+            // Incoming EventSystems enable before sceneLoaded. Temporarily
+            // suspend the opening's to avoid two active systems during that gap.
+            SuspendOpeningEventSystems();
+            SceneManager.sceneLoaded += HideLoadedGameplay;
+            AsyncOperation loading = null;
+            try
+            {
+                loading = SceneManager.LoadSceneAsync(targetScene, LoadSceneMode.Additive);
+            }
+            catch (Exception error)
+            {
+                Fail(error);
+            }
+            if (HasFailed) yield break;
+            yield return loading;
+            SceneManager.sceneLoaded -= HideLoadedGameplay;
         }
-        if (HasFailed) yield break;
-        yield return loading;
-        SceneManager.sceneLoaded -= HideLoadedGameplay;
         if (!gameplayScene.IsValid() || roots == null)
         {
             Fail(new InvalidOperationException("The gameplay scene did not finish loading."));
@@ -118,6 +136,7 @@ public class GameplayPreloader : MonoBehaviour
                 if (source.isActiveAndEnabled && source.playOnAwake) startupAudio.Add(source);
         }
         foreach (GameObject root in roots) root.SetActive(false);
+        RestoreOpeningEventSystems();
         // PlayerMovement.Awake locks the cursor while the scene is being loaded.
         Cursor.lockState = openingCursorLock;
         Cursor.visible = openingCursorVisible;
@@ -132,6 +151,7 @@ public class GameplayPreloader : MonoBehaviour
 
         // Remove the opening camera/listener and UI before enabling gameplay's.
         GameObject owner = transform.root.gameObject;
+        SuspendOpeningEventSystems();
         foreach (GameObject root in openingScene.GetRootGameObjects())
             if (root != owner) root.SetActive(false);
 
@@ -152,7 +172,28 @@ public class GameplayPreloader : MonoBehaviour
         HasFailed = true;
         pendingScene = null;
         SceneManager.sceneLoaded -= HideLoadedGameplay;
+        RestoreOpeningEventSystems();
         Debug.LogException(error, this);
+    }
+
+    private void SuspendOpeningEventSystems()
+    {
+        foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+        {
+            foreach (EventSystem system in root.GetComponentsInChildren<EventSystem>(true))
+            {
+                if (!system.isActiveAndEnabled) continue;
+                suspendedOpeningEventSystems.Add(system);
+                system.enabled = false;
+            }
+        }
+    }
+
+    private void RestoreOpeningEventSystems()
+    {
+        foreach (EventSystem system in suspendedOpeningEventSystems)
+            if (system != null) system.enabled = true;
+        suspendedOpeningEventSystems.Clear();
     }
 
     private void OnApplicationQuit()
@@ -163,6 +204,7 @@ public class GameplayPreloader : MonoBehaviour
     private void OnDestroy()
     {
         SceneManager.sceneLoaded -= HideLoadedGameplay;
+        if (!enteredGameplay) RestoreOpeningEventSystems();
         if (pendingScene == targetScene) pendingScene = null;
         if (!enteredGameplay && !quitting && Application.isPlaying
             && gameplayScene.IsValid() && gameplayScene.isLoaded)

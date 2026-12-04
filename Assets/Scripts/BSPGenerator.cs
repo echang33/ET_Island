@@ -102,6 +102,8 @@ public class BSPGenerator : MonoBehaviour {
     public GameObject puzzlePrefab;
     public GameObject turretPrefab;
     public GameObject laserPrefab;
+    [Tooltip("Ladder prefab placed below the final central spiral platform.")]
+    public GameObject ladderPrefab;
 
     public class Region {
         public Vector3 Min, Max, MinInt, MaxInt;
@@ -1255,6 +1257,10 @@ public class BSPGenerator : MonoBehaviour {
         }
 
         Vector3 hitLocalPosition = generatedRoot.InverseTransformPoint(hit.point);
+        if (ladderPrefab == null) {
+            Debug.LogWarning("Assign Ladder Prefab on BSPGenerator to create the final platform ladder.", this);
+            return;
+        }
         GameObject ladderObject = Instantiate(ladderPrefab, generatedRoot);
         ladderObject.transform.localPosition = hitLocalPosition;
 
