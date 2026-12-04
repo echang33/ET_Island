@@ -31172,6 +31172,7 @@ MonoBehaviour:
     type: 3}
   laserPrefab: {fileID: 7985420667700969659, guid: 1af3397843d45e64f98a3fedcaae5a5f,
     type: 3}
+  ladderPrefab: {fileID: 5120753312326822432, guid: 63c3c9071b66a43de9e8b361cf601cb4, type: 3}
 --- !u!4 &1150894253
 Transform:
   m_ObjectHideFlags: 0

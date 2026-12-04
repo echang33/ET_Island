@@ -226,7 +226,7 @@ Muzzle flash demo: https://github.com/user-attachments/assets/e1ef4e41-37aa-485d
 **Sound**
 * Added sounds to sprinting and jumping: [tuna.voicemod.net](https://tuna.voicemod.net/sound/675cf091-8838-47da-b7e7-7b9b5f0ae758)
 * Added laser death sound: [assetstore.unity.com](https://assetstore.unity.com/packages/audio/sound-fx/tii-3-steps-audio-sci-fi-package-384690?srsltid=AYCX9vLTHrt9CVIrqOmnuWBcLEWwZhtRv9ZnV3nxuwqhweCFArYhFb8s)
-* Added background music: [assetstore.unity.com](https://assetstore.unity.com/packages/audio/ambient/sci-fi/sci-fi-ambiances-234344?srsltid=AYCX9vLwfdEZIC4HHNv0vlQl5EukSSHq2hfdQxQT0M5I0qPCk5s41nuJ)
+* Added background music (Atmos5.wav): [assetstore.unity.com](https://assetstore.unity.com/packages/audio/ambient/sci-fi/sci-fi-ambiances-234344?srsltid=AYCX9vLwfdEZIC4HHNv0vlQl5EukSSHq2hfdQxQT0M5I0qPCk5s41nuJ)
 * Added turret fire sound: [assetstore.unity.com](https://assetstore.unity.com/packages/audio/sound-fx/sci-fi-guns-sfx-pack-181144?srsltid=AYCX9vLqeqxHVHCd6LLOjuHn0LqDgtDPs11lqRHrT3lHu93BPChgsfDP)
 
 
@@ -276,3 +276,9 @@ Muzzle flash demo: https://github.com/user-attachments/assets/e1ef4e41-37aa-485d
 - An incorrect answer activates stronger turret behavior, while a correct answer deactivates the turrets and removes existing projectiles.
 - Touching a laser or getting hit by a turret projectile kills the player and causes a respawn.
 
+
+In this town: youtube.com/watch?v=Ja7Ffpio8ng
+Voiceover: 
+* Voice Sample: https://www.youtube.com/watch?v=vQjmCpPSNyM
+* Background Remover: https://uvrvocalremover.com/
+* Text to speech generator: https://www.youtube.com/watch?v=vQjmCpPSNyM
