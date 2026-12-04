@@ -586,7 +586,7 @@ public class BSPGenerator : MonoBehaviour {
                 openingMax[u] = openingMin[u] + openingSize[0];
                 openingMax[v] = openingMin[v] + openingSize[1];
 
-                // Add a self edge for openings to central cavity
+                // Add an edge to null for openings to central cavity
                 Edge edge = new Edge(region, null, face.Axis, face.PlaneCoordinate, region.MinInt, region.MaxInt, openingMin, openingMax);
                 region.Neighbors.Add(region);
                 region.Edges.Add(edge);
@@ -852,6 +852,11 @@ public class BSPGenerator : MonoBehaviour {
                 door.GetComponent<Renderer>().sharedMaterial = doorMaterial;
 
                 edge.Door = door;
+                // Only add non border edges to be tracked. Border edges to
+                // central cavity are always loaded in.
+                if (edge.RegionA != null && edge.RegionB != null) {
+                    region.Objs.Add(door);
+                }
             }
         }
     }
@@ -967,6 +972,7 @@ public class BSPGenerator : MonoBehaviour {
         PuzzleActivator activator = puzzleStand.GetComponentInChildren<PuzzleActivator>();
         activator.InitBSP(this, region);
         region.Puzzle = activator;
+        region.Objs.Add(puzzleStand);
 
         // Generate turrets
         for (int i = 0; i < 3; i++) {
@@ -975,7 +981,7 @@ public class BSPGenerator : MonoBehaviour {
             GameObject turret = Instantiate(turretPrefab);
             turret.transform.SetParent(generatedRoot, false);
             turret.transform.localPosition = center;
-            EnemyFSM fsm = turret.GetComponentInChildren<EnemyFSM>();
+            EnemyFSM fsm = turret.GetComponent<EnemyFSM>();
             region.Turrets.Add(fsm);
         }
 
@@ -1194,9 +1200,11 @@ public class BSPGenerator : MonoBehaviour {
         Vector3 halfSize = platformSize * 0.5f;
         Vector3 position = center;
         Vector3[] directions = { Vector3.right, Vector3.forward, Vector3.left, Vector3.back };
+        Vector3 lastPosition = center;
+        Vector3 lastDirection = Vector3.zero;
 
         int directionIndex = 0;
-        int segmentLength = turnIncrease;
+        int segmentLength = 1;
         int segmentsAtCurrentLength = 0;
         int segmentProgress = 0;
         int platformIndex = 0;
@@ -1216,6 +1224,9 @@ public class BSPGenerator : MonoBehaviour {
             platform.transform.localScale = platformSize;
             platform.GetComponent<Renderer>().sharedMaterial = material;
 
+            lastPosition = position;
+            lastDirection = directions[directionIndex];
+
             segmentProgress++;
             if (segmentProgress >= segmentLength) {
                 segmentProgress = 0;
@@ -1229,6 +1240,41 @@ public class BSPGenerator : MonoBehaviour {
                 }
             }
         }
+
+        if (platformIndex == 0) return;
+
+        // Place the ladder just beyond the last platform's side.
+        float sideExtent = lastDirection.x != 0f ? halfSize.x : halfSize.z;
+        Vector3 ladderPosition = lastPosition + lastDirection * (sideExtent + 0.1f);
+
+        // Raycast in world space, from above the platform, down to the first collider.
+        Vector3 rayOrigin = generatedRoot.TransformPoint(ladderPosition + Vector3.up * 1000f);
+        if (!Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, Mathf.Infinity)) {
+            Debug.LogWarning("Could not find a surface below the last spiral platform for the ladder.");
+            return;
+        }
+
+        Vector3 hitLocalPosition = generatedRoot.InverseTransformPoint(hit.point);
+        GameObject ladderObject = Instantiate(ladderPrefab, generatedRoot);
+        ladderObject.transform.localPosition = hitLocalPosition;
+
+        Ladder ladder = ladderObject.GetComponent<Ladder>();
+        if (ladder == null) {
+            Debug.LogError("Ladder prefab is missing a Ladder component.");
+            Destroy(ladderObject);
+            return;
+        }
+
+        float platformTopY = lastPosition.y + halfSize.y;
+        ladder.height = platformTopY - hitLocalPosition.y + ladderExtraHeight;
+        if (ladder.height <= 0f) {
+            Destroy(ladderObject);
+            return;
+        }
+
+        // Rotate the ladder so its width follows the platform side.
+        ladder.rotationY = lastDirection.x != 0f ? 90f : 0f;
+        ladder.GenerateLadder();
     }
 
     public void SetGameplayActive(Region region, bool active) {
@@ -1236,7 +1282,9 @@ public class BSPGenerator : MonoBehaviour {
             return;
         }
         foreach (GameObject obj in region.Objs) {
-            obj.SetActive(active);
+            if (obj != null) {
+                obj.SetActive(active);
+            }
         }
 
         foreach (EnemyFSM turret in region.Turrets) {
