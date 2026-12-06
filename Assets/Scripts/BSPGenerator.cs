@@ -89,6 +89,7 @@ public class BSPGenerator : MonoBehaviour {
     public List<Material> floorMaterials;
     public Material cavityWallMaterial;
     public Material platformMaterial;
+    public Material finalPlatformMaterial;
 
     [Header("Surface Physics")]
     public PhysicMaterial rampPhysicMaterial;
@@ -100,7 +101,7 @@ public class BSPGenerator : MonoBehaviour {
 
     [Header("Lights")]
     public GameObject roomLightPrefab;
-    public GameObject coreLightPrefab;
+    public GameObject killswitch;
 
     [Header("Prefabs")]
     public GameObject puzzlePrefab;
@@ -1109,12 +1110,11 @@ public class BSPGenerator : MonoBehaviour {
             }
         }
 
-        // Add central light (killswitch at the center of the data center)
+        // Move killswitch to the center of the data center
         Vector3 center = (boundsMin + boundsMax) * 0.5f;
         center[1] += killswitchYOffset;
-        GameObject coreLight = Instantiate(coreLightPrefab);
-        coreLight.transform.SetParent(generatedRoot, false);
-        coreLight.transform.localPosition = center;
+        killswitch.transform.SetParent(generatedRoot, false);
+        killswitch.transform.localPosition = center;
 
         center[1] -= 5f;
         GenerateCentralPlatforms(center, platformHeightDifference, platformSize, platformGap, platformMaterial);
@@ -1157,7 +1157,7 @@ public class BSPGenerator : MonoBehaviour {
         Region lower = a.Max.y <= b.Max.y ? a : b;
         Region upper = lower == a ? b : a;
         float heightDifference = upper.Max.y - lower.Max.y;
-        if (heightDifference < minLadderHeight || heightDifference > 50f) {
+        if (heightDifference < minLadderHeight || heightDifference > 100f) {
             return false;
         }
 
@@ -1195,6 +1195,13 @@ public class BSPGenerator : MonoBehaviour {
     }
 
     private void GenerateCentralPlatforms(Vector3 center, float heightDifference, Vector3 platformSize, float horizontalGap, Material material) {
+        GameObject central = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        central.name = "Central Platform";
+        central.transform.SetParent(generatedRoot, false);
+        central.transform.localPosition = center;
+        central.transform.localScale = platformSize;
+        central.GetComponent<Renderer>().sharedMaterial = finalPlatformMaterial;
+        
         Vector3 halfSize = platformSize * 0.5f;
         Vector3 position = center;
         Vector3[] directions = { Vector3.right, Vector3.forward, Vector3.left, Vector3.back };
