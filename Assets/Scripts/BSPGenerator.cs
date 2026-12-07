@@ -582,7 +582,7 @@ public class BSPGenerator : MonoBehaviour {
     private void GenerateBorderOpening(Face face) {
         if (face.Edges.Count == 0 && face.Exposed) {
             // Don't generate openings on ceiling of central cavity
-            if (face.Axis == 1 && face.PlaneCoordinate > face.Region.Center[1]) {
+            if (face.Axis == 1 && face.PlaneCoordinate < face.Region.Center[1]) {
                 return;
             }
             if (UnityEngine.Random.value < probCenterOpening) {
