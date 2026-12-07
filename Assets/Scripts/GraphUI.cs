@@ -7,6 +7,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 public class GraphUI : MonoBehaviour {
@@ -35,6 +36,13 @@ public class GraphUI : MonoBehaviour {
 
     [Header("Answer Input")]
     [SerializeField] private TMP_InputField answerBox;
+
+    [Header("Answer Feedback")]
+    [Min(0.25f)] [SerializeField] private float resultDisplaySeconds = 2f;
+    private bool showingFeedback;
+    private GameObject feedbackPanel;
+    private TMP_Text feedbackText;
+    private enum AnswerResult { Invalid, Success, Failure }
 
     // graph stores the graph data structure
     private Graph graph;
@@ -132,58 +140,110 @@ public class GraphUI : MonoBehaviour {
     }
 
     private void CheckAnswer(string input) {
+        if (showingFeedback) return;
         // Parse user's answer
-        string[] parts = input.Split(',');
+        string[] parts = (input ?? string.Empty).Split(',');
         List<int> nodes = new List<int>();
         foreach (string part in parts) {
             if (!int.TryParse(part.Trim(), out int node)) {
-                Debug.Log("Invalid answer. Please enter comma separated integers.");
+                StartCoroutine(ShowFeedback(AnswerResult.Invalid,
+                    "Enter vertex numbers separated by commas, for example: 0, 1, 2."));
                 return;
             }
 
             // Make sure the vertex ID is valid
             if (node < 0 || node >= graph.vertexCount) {
-                Debug.Log("Invalid vertex ID: " + node);
+                StartCoroutine(ShowFeedback(AnswerResult.Invalid,
+                    "Vertex " + node + " is not in this graph. Use numbers from 0 to " + (graph.vertexCount - 1) + "."));
                 return;
             }
             nodes.Add(node);
         }
 
-        Debug.Log(string.Join(", ", nodes));
-
         if (puzzleType == 0) {
             // Check whether the submitted vertices form a max clique
             if (!graph.CheckClique(nodes)) {
-                Debug.Log("Incorrect. The vertices do not form a clique.");
-                activator.FailPuzzle();
+                StartCoroutine(ShowFeedback(AnswerResult.Failure, "Those vertices do not form a clique."));
             } else if (nodes.Count < graph.maxClique) {
-                Debug.Log("Incorrect. There is a larger clique.");
-                activator.FailPuzzle();
+                StartCoroutine(ShowFeedback(AnswerResult.Failure, "There is a larger clique in this graph."));
             } else {
-                Debug.Log("Correct.");
-                activator.SucceedPuzzle();
+                StartCoroutine(ShowFeedback(AnswerResult.Success, "You found a maximum clique!"));
             }
         } else if (puzzleType == 1) {
             // Check whether the submitted vertices form a Hamiltonian path
             if (!graph.CheckHamiltonianPath(nodes)) {
-                Debug.Log("Incorrect. The vertices do not correspond to a Hamiltonian path.");
-                activator.FailPuzzle();
+                StartCoroutine(ShowFeedback(AnswerResult.Failure, "That sequence is not a Hamiltonian path."));
             } else {
-                Debug.Log("Correct.");
-                activator.SucceedPuzzle();
+                StartCoroutine(ShowFeedback(AnswerResult.Success, "You found a Hamiltonian path!"));
             }
         } else {
             // Check whether the submitted vertices form a min vertex cover
             if (!graph.VertexCover(nodes)) {
-                Debug.Log("Incorrect. The vertices do not form a vertex cover.");
-                activator.FailPuzzle();
+                StartCoroutine(ShowFeedback(AnswerResult.Failure, "Those vertices do not cover every edge."));
             } else if (nodes.Count > graph.minVertexCover) {
-                Debug.Log("Incorrect. There is a smaller vertex cover.");
-                activator.FailPuzzle();
+                StartCoroutine(ShowFeedback(AnswerResult.Failure, "There is a smaller vertex cover in this graph."));
             } else {
-                Debug.Log("Correct.");
-                activator.SucceedPuzzle();
+                StartCoroutine(ShowFeedback(AnswerResult.Success, "You found a minimum vertex cover!"));
             }
         }
+    }
+
+    private IEnumerator ShowFeedback(AnswerResult result, string message) {
+        showingFeedback = true;
+        answerBox.interactable = false;
+        if (feedbackPanel == null) CreateFeedbackPanel();
+
+        string title = result == AnswerResult.Success ? "Puzzle solved!"
+            : result == AnswerResult.Failure ? "Incorrect answer" : "Check your answer";
+        feedbackText.color = result == AnswerResult.Success ? new Color(0.4f, 1f, 0.65f)
+            : result == AnswerResult.Failure ? new Color(1f, 0.45f, 0.45f) : new Color(1f, 0.85f, 0.4f);
+        feedbackText.text = "<b>" + title + "</b>\n\n<size=65%>" + message + "</size>";
+        feedbackPanel.transform.SetAsLastSibling();
+        feedbackPanel.SetActive(true);
+
+        // Puzzle gameplay is paused, so use real time to allow the message to finish.
+        yield return new WaitForSecondsRealtime(Mathf.Max(0.25f, resultDisplaySeconds));
+        if (result == AnswerResult.Success) {
+            activator.SucceedPuzzle();
+        } else if (result == AnswerResult.Failure) {
+            activator.FailPuzzle();
+        } else {
+            // Formatting mistakes keep the current puzzle open without a penalty.
+            feedbackPanel.SetActive(false);
+            answerBox.interactable = true;
+            showingFeedback = false;
+            answerBox.Select();
+            answerBox.ActivateInputField();
+        }
+    }
+
+    private void CreateFeedbackPanel() {
+        Canvas canvas = GetComponentInParent<Canvas>();
+        feedbackPanel = new GameObject("Puzzle Result", typeof(RectTransform), typeof(Image));
+        RectTransform panel = feedbackPanel.GetComponent<RectTransform>();
+        panel.SetParent(canvas != null ? canvas.transform : transform, false);
+        panel.anchorMin = Vector2.zero;
+        panel.anchorMax = Vector2.one;
+        panel.offsetMin = panel.offsetMax = Vector2.zero;
+        feedbackPanel.GetComponent<Image>().color = new Color(0.025f, 0.035f, 0.055f, 0.97f);
+
+        GameObject label = new GameObject("Result Message", typeof(RectTransform), typeof(TextMeshProUGUI));
+        RectTransform labelRect = label.GetComponent<RectTransform>();
+        labelRect.SetParent(panel, false);
+        labelRect.anchorMin = new Vector2(0.1f, 0.25f);
+        labelRect.anchorMax = new Vector2(0.9f, 0.75f);
+        labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
+        feedbackText = label.GetComponent<TextMeshProUGUI>();
+        feedbackText.font = questionText.font;
+        feedbackText.fontSize = 36f;
+        feedbackText.enableAutoSizing = true;
+        feedbackText.fontSizeMin = 18f;
+        feedbackText.fontSizeMax = 36f;
+        feedbackText.alignment = TextAlignmentOptions.Center;
+        feedbackText.raycastTarget = false;
+    }
+
+    private void OnDestroy() {
+        if (answerBox != null) answerBox.onSubmit.RemoveListener(CheckAnswer);
     }
 }

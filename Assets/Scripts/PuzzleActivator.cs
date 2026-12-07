@@ -6,6 +6,10 @@ public class PuzzleActivator : MonoBehaviour {
     [Header("Puzzle UI")]
     [SerializeField] private GameObject graphPuzzlePrefab;
 
+    [Header("Practice")]
+    [Tooltip("Repeatable practice: answers do not affect turrets, projectiles, doors, or tutorial completion.")]
+    [SerializeField] private bool practicePuzzle;
+
     [Header("Affected Turrets")]
     [Tooltip("Turrets enraged by failure. Leave empty to affect all EnemyFSM turrets in the scene.")]
     [SerializeField] private EnemyFSM[] turrets;
@@ -29,7 +33,7 @@ public class PuzzleActivator : MonoBehaviour {
     private float previousTimeScale;
     private bool inputWasEnabled;
 
-    // After puzzle is solved, it cannot be activated again.
+    // Completed progression puzzles cannot be activated again. Practice remains repeatable.
     public bool solved;
 
     // Reference to BSPGenerator and the region this activator belongs to.
@@ -184,6 +188,11 @@ public class PuzzleActivator : MonoBehaviour {
     }
 
     public void SucceedPuzzle() {
+        if (solved) return;
+        if (practicePuzzle) {
+            ClosePuzzle();
+            return;
+        }
         if (bspGen != null) {
             bspGen.ClearRoom(region);
         } else {
@@ -207,9 +216,18 @@ public class PuzzleActivator : MonoBehaviour {
 
         solved = true;
         ClosePuzzle();
+
+        if (bspGen == null) {
+            GameManager manager = FindFirstObjectByType<GameManager>();
+            if (manager != null) manager.CompleteTutorial();
+        }
     }
 
     public void FailPuzzle() {
+        if (practicePuzzle) {
+            ClosePuzzle();
+            return;
+        }
         if (bspGen == null) {
             foreach (EnemyFSM turret in GetAffectedTurrets()) {
                 if (turret != null) {

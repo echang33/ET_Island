@@ -294,14 +294,14 @@ MonoBehaviour:
 
     It''s time to pull the plug.'
   narrationClips:
-  - {fileID: 8300000, guid: 0d0dfb8a0c453ff41917a2022425a2ab, type: 3}
-  - {fileID: 8300000, guid: 89030a931114e17489d5e66cc208aa79, type: 3}
-  - {fileID: 8300000, guid: aceb42bf5426c214891a35304c66895b, type: 3}
-  - {fileID: 8300000, guid: 853a71a060ed188448d5f8a3ffda3aef, type: 3}
-  - {fileID: 8300000, guid: fb38ab27cf1877d419eff22b15526cce, type: 3}
-  - {fileID: 8300000, guid: d8169f559a3ad2e4b892f572e252a8b8, type: 3}
-  - {fileID: 8300000, guid: bacb29ed3e46c564280fd481f82cfd24, type: 3}
-  finalNarrationContinuation: {fileID: 8300000, guid: 71933455595820440b8b2126c273805a,
+  - {fileID: 8300000, guid: c947d44780d669d4babaedfb97989da8, type: 3}
+  - {fileID: 8300000, guid: f6cde050f3439134989e06fe205e7133, type: 3}
+  - {fileID: 8300000, guid: 1f2d7d3f3756eca4abebce1c71b5a629, type: 3}
+  - {fileID: 8300000, guid: 38937e907d8221e4ab83d2af48467bfb, type: 3}
+  - {fileID: 8300000, guid: 3c714016bff31f448b22e1443437936e, type: 3}
+  - {fileID: 8300000, guid: 6a369989437822940a6635ecae62e903, type: 3}
+  - {fileID: 8300000, guid: ca958d3a6c76b2d4eb0c26ebcf9a28a1, type: 3}
+  finalNarrationContinuation: {fileID: 8300000, guid: 7ecbddd368c802845aa56fc5c957183f,
     type: 3}
   narrationMixerGroup: {fileID: 901410000000000001, guid: 6a5dcd593513a0f4abd46d7093a1f10b,
     type: 2}
@@ -1021,9 +1021,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1468775085}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5226063, y: 0.19333334}
-  m_AnchorMax: {x: 0.5226063, y: 0.19333334}
-  m_AnchoredPosition: {x: -25.092, y: 13}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -0.000015259, y: -182}
   m_SizeDelta: {x: 510.26404, y: 63.892303}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1992603076
