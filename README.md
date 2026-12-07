@@ -105,13 +105,19 @@ There are also some difficulties in procedural generation. Currently, there is n
 
 ### Project Part 4: Finishing Touches
 
-For the last part of the project, we plan on finishing up the procedurally generated rooms. We need to add turrets and some parkour into these rooms, and prevent major collisions from occuring in this generation. If this proves too difficult, we may simplify the procedural generation of the rooms (for example, have each room be only parkour or only turrets).
+~~For the last part of the project, we plan on finishing up the procedurally generated rooms. We need to add turrets and some parkour into these rooms, and prevent major collisions from occuring in this generation. If this proves too difficult, we may simplify the procedural generation of the rooms (for example, have each room be only parkour or only turrets).~~
 
-Regardless, the final central room with the killswitch will be handmade, so that can have more complexity in terms of the types of obstacles. We will add many parkour platforms leading to the central killswitch, with lasers and turrets all over the place. This will be a difficult final level the player has to navigate to reach and pull the final killswitch.
+~~Regardless, the final central room with the killswitch will be handmade, so that can have more complexity in terms of the types of obstacles. We will add many parkour platforms leading to the central killswitch, with lasers and turrets all over the place. This will be a difficult final level the player has to navigate to reach and pull the final killswitch.~~
 
-Also we will want to have a tutorial on how to solve NP-hard graph problems. We also need to polish up the game menu. Currently you still need to set the flag in the GameManager to switch between tutorial room and the actual game, so entering the actual data center needs to be accessible from the game menu.
+~~Also we will want to have a tutorial on how to solve NP-hard graph problems. We also need to polish up the game menu. Currently you still need to set the flag in the GameManager to switch between tutorial room and the actual game, so entering the actual data center needs to be accessible from the game menu.~~
 
-Lastly, following the later Unity chapters, we will add cutscenes to show the entire labryinth before the game starts, and a final cutscene for when Chi Poh-Le pulls the killswitch and beats the game.
+~~Lastly, following the later Unity chapters, we will add cutscenes to show the entire labryinth before the game starts, and a final cutscene for when Chi Poh-Le pulls the killswitch and beats the game.~~
+
+### Final Project Submission
+
+For last minute features, we plan on adding a difficulty setting (easy, medium, hard). Harder difficulty settings will have slightly larger graph puzzles, more lasers, faster turrets, and less entrances to the final central room. This should not be too hard to do since everything is procedurally generated and already has parameters that can tune these things.
+
+Additionally, we plan on polishing the UI menus. Currently not all buttons use the same UI assets, so we will make those consistent. Loading the labryinth is also quite slow (workable on local computers, but unbearably slow on itch.io), so we may try to optimize that. Also, there appear to be some issues in the web build (lighting is messed up, some textures not showing up) which we will work on fixing.
 
 ## Development
 
@@ -260,6 +266,30 @@ Muzzle flash demo: https://github.com/user-attachments/assets/e1ef4e41-37aa-485d
 * Fixed movement bug that allowed player to stick to walls
 
 <img src="./Screenshots/Ladder.png" alt="ladder" width="500">
+
+### Project Part 4: Finishing Touches
+
+**Procedural Generation**
+* Added procedural turret and laser generation to rooms.
+* Lasers generate in two ways. Some rooms have static lasers (which may generate diagonally), while other rooms have oscillating lasers (which are always axis aligned)
+* To avoid collisions of generated obstacles, each face now stores the bounding boxes of all objects generated on that face. During generation, evenly placement points are randomly sampled, and the first point where placement would not collide with any existing bounding boxes is chosen. This system is not perfect as it does not guarantee that generated slopes do not collide in 3D spaces, but it avoids most problematic generations that would make a level impossible.
+* The central room containing the killswitch is also procedurally generated. Platforms are generated in a spiral from the ground upwards to the killswitch. Lasers are randomly generated to span the massive room.
+* Ladders are generated on adjacent rooms with a large height difference in the floor of the central room, to ensure the player can always traverse the terrain.
+
+**Closed Game Loop**
+* A closed game loop was implemented. At the start, an opening scene with a monologue explains the backstory. After that, the player is taken to a main menu page which has tutorial, play, and quit buttons.
+* The tutorial room was improved to include 3 puzzle stands right at the start, one for each type of puzzle, allowing the player to practice as many times as they want.
+* In the actual level, when you die, if you have lives left, you respawn in the first room but keep your progress on cleared rooms. If you run out of lives, you have to restart completely losing all of your progress.
+* If you successfully enter the final room and pull the killswitch (by jumping into it), you trigger a cutscene which pans around the central room, and shows the killswitch expanding and exploding in slow motion. After that, it takes you to a closing monologue, indicating you have beaten the game. After, you can return to the main menu or quit the game.
+
+**General Gameplay Changes**
+* The Q button was added to turn on xray vision, allowing you to see all of the entraces to the central room (highlighted in red). This allows the player to know which direction they should advance in to make progress in the game.
+* When you complete a puzzle, a UI screen now pops up showing if you did it correctly. If you fail, the turrets in that room turn into super mode, shooting very fast. If you die, all turrets reset to normal mode.
+
+Below are some videos showcasing the gameplay:
+
+General gameplay (solving puzzles, dodging lasers / turrets, toggling xray vision, entering central room):
+Final cutscene after pulling killswitch:
 
 ## Instructions for Testing the Project
 
