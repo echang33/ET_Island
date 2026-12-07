@@ -12,10 +12,19 @@ EditorBuildSettings:
     path: Assets/Scenes/OpeningScene.unity
     guid: fca599f75f3c8f04790a069d55148811
   - enabled: 1
-    path: Assets/Scenes/TestLevel.unity
+    path: Assets/Scenes/TutorialLevel.unity
     guid: 291b13b41e5800041b24bc06d9f24dfe
   - enabled: 1
+    path: Assets/Scenes/MainLevel.unity
+    guid: 9c04003cc80f8477eb4c678added421f
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 4854193840afb449c984da774fde55cb
+  - enabled: 0
     path: Assets/Scenes/PuzzleScene.unity
     guid: b0a719e452d7ce146b62e92b2d9f0afb
+  - enabled: 1
+    path: Assets/EndScene.unity
+    guid: 5f2a37713c3c4e34a90d83eca1258461
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

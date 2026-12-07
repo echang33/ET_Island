@@ -40,8 +40,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5767777984104726516}
-  - component: {fileID: 7356258722799725307}
-  - component: {fileID: 8591993692030644234}
   m_Layer: 0
   m_Name: Turret
   m_TagString: Untagged
@@ -62,18 +60,72 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 8255581760780041476}
   - {fileID: 7636435404458769146}
   - {fileID: 7487846133425773314}
   - {fileID: 8994548061357808540}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &7356258722799725307
+--- !u!1 &9098044504998593048
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8255581760780041476}
+  - component: {fileID: 8264045815687608237}
+  - component: {fileID: 7869194391718946726}
+  m_Layer: 0
+  m_Name: AI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8255581760780041476
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9098044504998593048}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.000048756796, y: -0.0069823624, z: 0.0069823624, w: 0.99995124}
+  m_LocalPosition: {x: 0.5, y: -0.08, z: -3.65}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5767777984104726516}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8264045815687608237
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5974946477534926687}
+  m_GameObject: {fileID: 9098044504998593048}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d7e857c49b944242b856d67fac4e19e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  distance: 30
+  angle: 180
+  objectsLayers:
+    serializedVersion: 2
+    m_Bits: 64
+  obstaclesLayers:
+    serializedVersion: 2
+    m_Bits: 1
+--- !u!114 &7869194391718946726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9098044504998593048}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0523af28040941947a2404519f72dfda, type: 3}
@@ -81,7 +133,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   currentState: 0
   lastShootTime: 0
-  sightSensor: {fileID: 8591993692030644234}
+  sightSensor: {fileID: 8264045815687608237}
   projectilePrefab: {fileID: 5821808581030441789, guid: 6dff556f273eb404ba27ef2706be49dd,
     type: 3}
   shootPoint: {fileID: 2195586885681173686}
@@ -92,26 +144,6 @@ MonoBehaviour:
   superProjectileSpeedMultiplier: 3
   superSightRangeMultiplier: 2
   superSightAngleMultiplier: 2
---- !u!114 &8591993692030644234
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5974946477534926687}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d7e857c49b944242b856d67fac4e19e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  distance: 30
-  angle: 180
-  objectsLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  obstaclesLayers:
-    serializedVersion: 2
-    m_Bits: 0
 --- !u!1001 &3980017621499455691
 PrefabInstance:
   m_ObjectHideFlags: 0
