@@ -1,6 +1,6 @@
 /*
  * Laser.cs
- * Purpose: Builds a laser beam, moves it along an oscillating path, and preserves frozen movement after room completion.
+ * Purpose: Builds a laser beam and moves it along an oscillating path.
  */
 
 using UnityEngine;
@@ -32,12 +32,6 @@ public class Laser : MonoBehaviour {
     private float elapsedSeconds;
     private GameObject generatedCylinder;
     private bool generated = false;
-    private bool motionFrozen;
-
-    // Retained when room streaming disables and re-enables this GameObject.
-    public void FreezeMotion() {
-        motionFrozen = true;
-    }
 
     private void Awake() {
         ConfigureRigidbody();
@@ -48,7 +42,7 @@ public class Laser : MonoBehaviour {
     }
 
     private void FixedUpdate() {
-        if (motionFrozen || body == null || generatedCylinder == null) {
+        if (body == null || generatedCylinder == null) {
             return;
         }
         elapsedSeconds += Time.fixedDeltaTime;

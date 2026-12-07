@@ -176,6 +176,13 @@ public class GameManager : MonoBehaviour
         if (!startupReady || state != State.Playing)
             return;
 
+        // Include streamed-out rooms so their turrets are normal when revisited.
+        foreach (EnemyFSM turret in FindObjectsByType<EnemyFSM>(
+                     FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            turret.DeactivateSuperMode();
+        }
+
         foreach (PuzzleActivator activator in
                  FindObjectsByType<PuzzleActivator>(FindObjectsSortMode.None))
         {
@@ -269,7 +276,8 @@ public class GameManager : MonoBehaviour
         }
 #endif
 
-        SceneManager.LoadScene(scene.path);
+        // Both pause-menu and game-over restart buttons use this path.
+        LoadingScreen.LoadScene(scene.path);
     }
 
     private void SetControls(bool enable)

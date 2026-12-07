@@ -40,6 +40,9 @@ public class EnemyFSM : MonoBehaviour
     [SerializeField, Min(1f)] private float superSightAngleMultiplier = 2f;
 
     private bool activated;
+    private Sight boostedSightSensor;
+    private float normalSightDistance;
+    private float normalSightAngle;
     public bool IsSuperMode { get; private set; }
 
     private void Start()
@@ -61,12 +64,32 @@ public class EnemyFSM : MonoBehaviour
 
         if (sightSensor != null)
         {
+            boostedSightSensor = sightSensor;
+            normalSightDistance = sightSensor.distance;
+            normalSightAngle = sightSensor.angle;
             sightSensor.distance *= Mathf.Max(1f, superSightRangeMultiplier);
             sightSensor.angle = Mathf.Min(
                 180f,
                 sightSensor.angle * Mathf.Max(1f, superSightAngleMultiplier)
             );
         }
+    }
+
+    public void DeactivateSuperMode()
+    {
+        if (!IsSuperMode)
+            return;
+
+        IsSuperMode = false;
+        // Restore the original cone, including angles that were capped during the boost.
+        if (boostedSightSensor != null)
+        {
+            boostedSightSensor.distance = normalSightDistance;
+            boostedSightSensor.angle = normalSightAngle;
+        }
+        boostedSightSensor = null;
+        lastShootTime = Time.time;
+        StopEffects();
     }
 
     public void Deactivate()
