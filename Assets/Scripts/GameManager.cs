@@ -36,6 +36,9 @@ public class GameManager : MonoBehaviour
     public string mainMenuScene = "MainMenu";
     public string endScene = "EndScene";
 
+    [Header("Tutorial Completion")]
+    [SerializeField] private string tutorialScene = "TutorialLevel";
+
     [Header("Death UI")]
     [FormerlySerializedAs("gameOverText")]
     public TextMeshProUGUI deathText;
@@ -215,6 +218,19 @@ public class GameManager : MonoBehaviour
                 EventSystem.current.SetSelectedGameObject(
                     gameOverRestartButton.gameObject);
         }
+    }
+
+    public void CompleteTutorial()
+    {
+        // A handmade puzzle in another scene must not end the main game.
+        if (gameObject.scene.name != tutorialScene)
+            return;
+
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        SceneManager.LoadScene(mainMenuScene);
     }
 
     public void BeatGame()
