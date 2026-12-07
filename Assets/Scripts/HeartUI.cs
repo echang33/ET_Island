@@ -1,3 +1,8 @@
+/*
+ * HeartUI.cs
+ * Purpose: Displays remaining lives by graying out heart images when a life is lost.
+ */
+
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;

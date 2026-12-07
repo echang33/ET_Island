@@ -1,3 +1,9 @@
+/*
+ * WFX_Demo_Wall.cs
+ * Purpose: Spawns demo particle effects on clicked wall surfaces.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;

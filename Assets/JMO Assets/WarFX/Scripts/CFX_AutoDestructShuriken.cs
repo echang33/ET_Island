@@ -1,3 +1,9 @@
+/*
+ * CFX_AutoDestructShuriken.cs
+ * Purpose: Destroys or deactivates an effect after its particle systems finish.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using System.Collections;
 

@@ -1,3 +1,8 @@
+/*
+ * QuitToMainButton.cs
+ * Purpose: Connects a UI button to loading the main menu scene.
+ */
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;

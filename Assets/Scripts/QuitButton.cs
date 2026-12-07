@@ -1,3 +1,8 @@
+/*
+ * QuitButton.cs
+ * Purpose: Connects a UI button to quitting the game or stopping Editor Play mode.
+ */
+
 using UnityEngine;
 using UnityEngine.UI;
 

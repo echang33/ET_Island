@@ -1,3 +1,9 @@
+/*
+ * PixelLabel.cs
+ * Purpose: Keeps the main and decorative label text synchronized.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using TMPro;
 using UnityEngine;
 

@@ -1,3 +1,8 @@
+/*
+ * MainMenuController.cs
+ * Purpose: Loads the tutorial or main level from menu buttons through the loading screen.
+ */
+
 using UnityEngine;
 
 public class MainMenuController : MonoBehaviour {

@@ -1,3 +1,8 @@
+/*
+ * OpeningMonologue.cs
+ * Purpose: Advances the opening monologue, coordinates narration and prompts, and transitions to the next scene.
+ */
+
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.InputSystem;

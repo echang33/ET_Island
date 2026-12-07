@@ -1,3 +1,9 @@
+/*
+ * CFX_SpawnSystem.cs
+ * Purpose: Pools and preloads particle-effect objects for reuse.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;

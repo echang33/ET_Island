@@ -1,3 +1,9 @@
+/*
+ * WFX_LightFlicker.cs
+ * Purpose: Varies a light over time to create a flickering effect.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using System.Collections;
 

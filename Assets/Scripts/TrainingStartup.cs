@@ -1,3 +1,8 @@
+/*
+ * TrainingStartup.cs
+ * Purpose: Shows the tutorial introduction, pauses gameplay, and waits for a key before starting training.
+ */
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;

@@ -1,3 +1,8 @@
+/*
+ * ClosingMonologue.cs
+ * Purpose: Advances the ending monologue and handles its transition back to the opening scene.
+ */
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;

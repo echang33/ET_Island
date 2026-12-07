@@ -1,3 +1,9 @@
+/*
+ * DemoInput.cs
+ * Purpose: Ensures the UI demo has the input infrastructure it needs.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using UnityEngine;
 using UnityEngine.EventSystems;
 

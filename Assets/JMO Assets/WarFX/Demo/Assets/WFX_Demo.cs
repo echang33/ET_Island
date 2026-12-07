@@ -1,3 +1,9 @@
+/*
+ * WFX_Demo.cs
+ * Purpose: Controls effect selection, spawning, and camera movement in the War FX demo.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;

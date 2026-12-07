@@ -1,3 +1,9 @@
+/*
+ * PixelTheme.cs
+ * Purpose: Stores and instantiates themed pixel-art UI prefabs.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using UnityEngine;
 
 namespace HeyHeyThere.PixelUISciFiFree

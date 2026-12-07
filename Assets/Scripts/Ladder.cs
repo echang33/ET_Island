@@ -1,3 +1,8 @@
+/*
+ * Ladder.cs
+ * Purpose: Generates ladder geometry and exposes its dimensions for player climbing.
+ */
+
 using UnityEngine;
 
 public class Ladder : MonoBehaviour {    

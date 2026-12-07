@@ -1,3 +1,9 @@
+/*
+ * CFX_SpawnSystemEditor.cs
+ * Purpose: Provides a custom Inspector for the particle-effect spawn system.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using UnityEditor;
 using System.Collections;

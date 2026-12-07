@@ -1,3 +1,8 @@
+/*
+ * RestartButton.cs
+ * Purpose: Connects a UI button to the game manager restart action.
+ */
+
 using UnityEngine;
 using UnityEngine.UI;
 

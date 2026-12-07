@@ -1,3 +1,8 @@
+/*
+ * Laser.cs
+ * Purpose: Builds a laser beam, moves it along an oscillating path, and preserves frozen movement after room completion.
+ */
+
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]

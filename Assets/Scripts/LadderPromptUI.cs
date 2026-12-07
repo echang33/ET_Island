@@ -1,3 +1,8 @@
+/*
+ * LadderPromptUI.cs
+ * Purpose: Builds and updates the player interaction prompt for nearby interactable objects.
+ */
+
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;

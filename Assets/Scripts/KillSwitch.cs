@@ -1,3 +1,8 @@
+/*
+ * KillSwitch.cs
+ * Purpose: Triggers the final cutscene, switches cameras, and coordinates the explosion and ending music.
+ */
+
 using System.Collections;
 using UnityEngine;
 using Unity.Cinemachine;

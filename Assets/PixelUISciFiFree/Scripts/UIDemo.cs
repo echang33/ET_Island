@@ -1,3 +1,9 @@
+/*
+ * UIDemo.cs
+ * Purpose: Coordinates the Pixel UI demo and its layout helpers.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using System;
 using System.Linq;
 using TMPro;

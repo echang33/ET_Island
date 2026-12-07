@@ -1,3 +1,9 @@
+/*
+ * WFX_BulletHoleDecal.cs
+ * Purpose: Controls bullet-hole decal rotation, fading, and lifetime.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using System.Collections;
 

@@ -1,3 +1,9 @@
+/*
+ * PixelCanvas.cs
+ * Purpose: Scales a UI canvas to whole-pixel increments for pixel-art layouts.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using UnityEngine;
 using UnityEngine.UI;
 

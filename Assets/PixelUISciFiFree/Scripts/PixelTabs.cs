@@ -1,3 +1,9 @@
+/*
+ * PixelTabs.cs
+ * Purpose: Selects tabs and updates their associated content.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using UnityEngine;
 using UnityEngine.UI;
 
