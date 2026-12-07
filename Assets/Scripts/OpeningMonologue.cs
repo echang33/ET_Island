@@ -1,5 +1,6 @@
 /*
  * OpeningMonologue.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Advances the opening monologue, coordinates narration and prompts, and transitions to the next scene.
  */
 

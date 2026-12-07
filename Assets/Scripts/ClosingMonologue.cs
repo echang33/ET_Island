@@ -1,5 +1,6 @@
 /*
  * ClosingMonologue.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Advances the ending monologue and handles its transition back to the opening scene.
  */
 

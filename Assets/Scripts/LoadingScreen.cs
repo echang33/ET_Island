@@ -1,5 +1,6 @@
 /*
  * LoadingScreen.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Displays a persistent loading overlay until scene loading and procedural generation finish.
  */
 

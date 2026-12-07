@@ -1,5 +1,6 @@
 /*
  * Ladder.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Generates ladder geometry and exposes its dimensions for player climbing.
  */
 

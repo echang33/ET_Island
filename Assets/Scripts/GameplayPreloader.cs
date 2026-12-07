@@ -1,5 +1,6 @@
 /*
  * GameplayPreloader.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Preloads a gameplay scene, generates its labyrinth, and enables gameplay when the opening hands off control.
  */
 

@@ -1,5 +1,6 @@
 /*
  * RestartButton.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Connects a UI button to the game manager restart action.
  */
 

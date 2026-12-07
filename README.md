@@ -282,3 +282,5 @@ Voiceover:
 * Voice Sample: https://www.youtube.com/watch?v=vQjmCpPSNyM
 * Background Remover: https://uvrvocalremover.com/
 * Text to speech generator: https://www.youtube.com/watch?v=vQjmCpPSNyM
+
+Boss fight: https://pixabay.com/music/upbeat-boss-fight-one-400508/

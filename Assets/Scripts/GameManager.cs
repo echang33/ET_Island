@@ -1,5 +1,6 @@
 /*
  * GameManager.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Manages lives, respawning, and game over.
  */
 

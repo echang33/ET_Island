@@ -1,5 +1,6 @@
 /*
  * PuzzleActivator.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Opens graph puzzles, handles practice settings and results, and applies room rewards or turret penalties.
  */
 

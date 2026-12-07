@@ -1,5 +1,6 @@
 /*
  * MainMenuController.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Loads the tutorial or main level from menu buttons through the loading screen.
  */
 

@@ -1,5 +1,6 @@
 /*
  * Laser.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Builds a laser beam and moves it along an oscillating path.
  */
 

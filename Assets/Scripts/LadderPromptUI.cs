@@ -1,5 +1,6 @@
 /*
  * LadderPromptUI.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Builds and updates the player interaction prompt for nearby interactable objects.
  */
 

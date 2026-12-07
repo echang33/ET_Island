@@ -1,5 +1,6 @@
 /*
  * TargetHighlight.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Creates and toggles X-ray highlights for targets, including central-room entrances.
  */
 

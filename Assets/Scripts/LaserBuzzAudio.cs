@@ -1,5 +1,6 @@
 /*
  * LaserBuzzAudio.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Limits looping laser audio to the nearest audible sources to avoid exhausting audio channels.
  */
 

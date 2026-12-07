@@ -210,6 +210,7 @@ public class BSPGenerator : MonoBehaviour {
 
     const float epsilon = 0.001f;
     private List<Region> leafRegions = new List<Region>();
+    private readonly List<Region> centralRegions = new List<Region>();
     private System.Random layoutRandom;
     private Transform generatedRoot;
     private List<Vector3> centralWallPoints = new List<Vector3>();
@@ -300,6 +301,15 @@ public class BSPGenerator : MonoBehaviour {
                 (p.x <= boxMax.x && p.y <= boxMax.y && p.z <= boxMax.z);
     }
 
+    public bool IsInCentralRoom(Vector3 worldPosition) {
+        if (!IsGenerated || generatedRoot == null) return false;
+        Vector3 localPosition = generatedRoot.InverseTransformPoint(worldPosition);
+        foreach (Region region in centralRegions) {
+            if (IsInsideBounds(localPosition, region.Min, region.Max)) return true;
+        }
+        return false;
+    }
+
     private bool BoxesOverlap(Vector3 minA, Vector3 maxA, Vector3 minB, Vector3 maxB) {
         return minA.x <= maxB.x && maxA.x >= minB.x &&
             minA.y <= maxB.y && maxA.y >= minB.y &&
@@ -316,6 +326,7 @@ public class BSPGenerator : MonoBehaviour {
     // Leaves a rectangular "ring" of regions, hollowing out the center and border
     private IEnumerator RemoveRegionsRingOverFrames(Vector3 outerMin, Vector3 outerMax, Vector3 innerMin, Vector3 innerMax) {
         double batchStart = Time.realtimeSinceStartupAsDouble;
+        centralRegions.Clear();
         HashSet<Region> toRemove = new HashSet<Region>();
         foreach (Region region in leafRegions) {
             if (ShouldYieldGeneration(batchStart)) {
@@ -329,6 +340,7 @@ public class BSPGenerator : MonoBehaviour {
                 toRemove.Add(region);
 
                 if (inside) {
+                    centralRegions.Add(region);
                     // Mark all faces adjacent to removed room as being exposed to central room
                     foreach (Region other in leafRegions) {
                         if (region != other && GetFaceOverlap(region, other, out Face face)) {

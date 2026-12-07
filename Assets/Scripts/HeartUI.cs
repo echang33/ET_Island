@@ -1,5 +1,6 @@
 /*
  * HeartUI.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Displays remaining lives by graying out heart images when a life is lost.
  */
 

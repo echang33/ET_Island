@@ -1,5 +1,6 @@
 /*
  * PauseMenu.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Manages pausing, resuming, cursor state, audio pause, and the controls submenu.
  */
 

@@ -1,5 +1,6 @@
 /*
  * TrainingStartup.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Shows the tutorial introduction, pauses gameplay, and waits for a key before starting training.
  */
 

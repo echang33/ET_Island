@@ -1,5 +1,6 @@
 /*
  * QuitButton.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Connects a UI button to quitting the game or stopping Editor Play mode.
  */
 
