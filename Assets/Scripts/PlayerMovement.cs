@@ -169,6 +169,16 @@ public class PlayerMovement : MonoBehaviour {
             StartClimbing();
         }
     }
+    
+    public void OnHighlight(InputValue value) {
+        bool pressed = value.isPressed;
+        TargetHighlight.SetAllHighlighted(pressed);
+        if (pressed) {
+            Debug.Log("Pressed");
+        } else { 
+            Debug.Log("Released");
+        }
+    }
 
     private void StartClimbing() {
         isClimbing = true;

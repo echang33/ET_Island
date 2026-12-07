@@ -608,8 +608,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "WASD \u2014 Move\nMouse \u2014 Look around\nSpace \u2014 Jump\nHold Shift
     \u2014 Sprint; watch your stamina!\nE \u2014 Interact (engage / disengage ladder,
-    enter puzzle)\nW / S \u2014 Climb up or down while on a ladder\nESC / M \u2014
-    Pause Menu"
+    enter puzzle)\nW / S \u2014 Climb up or down while on a ladder\nQ \u2014 Hold
+    Q to highlight all entrances to central room\nESC / M \u2014 Pause Menu"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

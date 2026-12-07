@@ -44,6 +44,7 @@ public class BSPGenerator : MonoBehaviour {
     public Vector2 openingSize = new Vector2(2f, 2f);
     public float probCenterOpening = 0.5f;
     public int placeGranularity = 10;
+    public float maxYOffsetCentralOpening = 500f;
 
     [Header("Ramps / Ladders")]
     public float rampLength = 2f;
@@ -89,6 +90,7 @@ public class BSPGenerator : MonoBehaviour {
     public Material cavityWallMaterial;
     public Material platformMaterial;
     public Material finalPlatformMaterial;
+    public Material highlightMaterial;
 
     [Header("Surface Physics")]
     public PhysicMaterial rampPhysicMaterial;
@@ -579,6 +581,10 @@ public class BSPGenerator : MonoBehaviour {
     // Checks if face is exposed to the central cavity, and if yes, generates an opening with a certain probability
     private void GenerateBorderOpening(Face face) {
         if (face.Edges.Count == 0 && face.Exposed) {
+            // Don't generate openings on ceiling of central cavity
+            if (face.Axis == 1 && face.PlaneCoordinate > face.Region.Center[1]) {
+                return;
+            }
             if (UnityEngine.Random.value < probCenterOpening) {
                 GetFaceAxes(face.Axis, out int u, out int v);
                 Region region = face.Region;
@@ -589,6 +595,11 @@ public class BSPGenerator : MonoBehaviour {
                 openingMin[v] -= openingSize[1] * 0.5f;
                 openingMax[u] = openingMin[u] + openingSize[0];
                 openingMax[v] = openingMin[v] + openingSize[1];
+
+                // Don't generate openings too high in labryinth (forces player to walk more)
+                if (openingMax[1] > (boundsMin[1] + boundsMax[1]) * 0.5f + maxYOffsetCentralOpening) {
+                    return;
+                }
 
                 // Add an edge to null for openings to central cavity
                 Edge edge = new Edge(region, null, face.Axis, face.PlaneCoordinate, region.MinInt, region.MaxInt, openingMin, openingMax);
@@ -777,6 +788,8 @@ public class BSPGenerator : MonoBehaviour {
                 bool borderDoor = edge.RegionB == null;
                 if (borderDoor) {
                     center[axis] -= face.Dir * wallThickness * 0.5f;
+                    TargetHighlight highlight = door.AddComponent<TargetHighlight>();
+                    highlight.Init(highlightMaterial);
                 }
                 size[axis] = wallThickness * (borderDoor ? 1f : 2f);
 

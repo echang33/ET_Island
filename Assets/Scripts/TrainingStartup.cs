@@ -39,22 +39,6 @@ public class TrainingStartup : MonoBehaviour {
         Cursor.visible = true;
         waiting = true;
         openingFrame = Time.frameCount;
-
-        // Keep the prompt inside the existing Tutorial panel.
-        TMP_Text referenceText = GetComponentInChildren<TMP_Text>();
-        GameObject promptObject = new GameObject("Start Training Prompt", typeof(RectTransform));
-        RectTransform rect = promptObject.GetComponent<RectTransform>();
-        rect.SetParent(transform, false);
-        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
-        rect.anchoredPosition = new Vector2(0f, 48f);
-        rect.sizeDelta = new Vector2(550f, 36f);
-        TextMeshProUGUI prompt = promptObject.AddComponent<TextMeshProUGUI>();
-        if (referenceText != null) prompt.font = referenceText.font;
-        prompt.text = "Press any key to start training";
-        prompt.fontSize = 22f;
-        prompt.alignment = TextAlignmentOptions.Center;
-        prompt.color = new Color(1f, 0.82f, 0.4f);
-        prompt.raycastTarget = false;
     }
 
     private void Update() {
