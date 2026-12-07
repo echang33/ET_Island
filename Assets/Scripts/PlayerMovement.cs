@@ -214,6 +214,23 @@ public class PlayerMovement : MonoBehaviour {
         // state in FixedUpdate instead, so a missed release cannot leave sprint stuck on.
     }
 
+    public void ResetSprint() {
+        stamina = Mathf.Max(0.01f, sprintDuration);
+        regenDelayRemaining = 0f;
+        isSprintExhausted = false;
+        isSprinting = false;
+        sprintGruntTimer = 0f;
+        sprintGruntResumeTime = 0f;
+
+        if (sprintBar != null) sprintBar.value = 1f;
+        if (sprintAudioSource != null) sprintAudioSource.Stop();
+        if (sprintBlurVolume != null) sprintBlurVolume.weight = 0f;
+        if (sprintParticles != null) {
+            sprintParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+        if (animator != null) animator.SetBool("isSprinting", false);
+    }
+
     private void OnDisable() {
         isSprinting = false;
         if (sprintBar != null) {

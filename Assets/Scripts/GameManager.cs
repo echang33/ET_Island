@@ -38,6 +38,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Tutorial Completion")]
     [SerializeField] private string tutorialScene = "TutorialLevel";
+    public bool IsTutorial => gameObject.scene.name == tutorialScene;
 
     [Header("Death UI")]
     [FormerlySerializedAs("gameOverText")]
@@ -222,15 +223,19 @@ public class GameManager : MonoBehaviour
 
     public void CompleteTutorial()
     {
-        // A handmade puzzle in another scene must not end the main game.
-        if (gameObject.scene.name != tutorialScene)
+        // Only the tutorial's progression puzzle returns the player to its spawn.
+        if (!IsTutorial)
             return;
 
         Time.timeScale = 1f;
         AudioListener.pause = false;
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-        SceneManager.LoadScene(mainMenuScene);
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        // Keep the completed room and remaining lives; this is not a death or restart.
+        MoveToSpawn();
+        if (player != null && player.TryGetComponent<PlayerMovement>(out var movement))
+            movement.curPuzzle = null;
     }
 
     public void BeatGame()
@@ -328,6 +333,10 @@ public class GameManager : MonoBehaviour
         {
             player.SetPositionAndRotation(spawn.position, spawn.rotation);
         }
+
+        // Initial spawn, death respawns, and tutorial completion share this path.
+        if (player.TryGetComponent<PlayerMovement>(out var movement))
+            movement.ResetSprint();
     }
 
     private void OnDestroy()

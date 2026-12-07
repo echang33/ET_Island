@@ -18,6 +18,14 @@ public class TrainingStartup : MonoBehaviour {
     private int openingFrame;
 
     private void Start() {
+        // Separate canvases with equal orders can overlap differently after a restart.
+        // Keep the startup instructions above the health, sprint, and interaction HUDs.
+        Canvas instructionCanvas = GetComponentInParent<Canvas>();
+        if (instructionCanvas != null) {
+            instructionCanvas.overrideSorting = true;
+            instructionCanvas.sortingOrder = Mathf.Max(instructionCanvas.sortingOrder, 100);
+        }
+
         if (gameManager != null && gameManager.player != null) {
             movement = gameManager.player.GetComponent<PlayerMovement>();
             playerInput = gameManager.player.GetComponent<PlayerInput>();

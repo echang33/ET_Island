@@ -11,6 +11,12 @@ using UnityEngine.UI;
 using TMPro;
 
 public class GraphUI : MonoBehaviour {
+    public enum PuzzleType {
+        MaximumClique = 0,
+        HamiltonianPath = 1,
+        MinimumVertexCover = 2
+    }
+
     [Header("Puzzle UI References")]
     [SerializeField] private TMP_Text questionText;
     [SerializeField] private GameObject vertexPrefab;
@@ -49,8 +55,8 @@ public class GraphUI : MonoBehaviour {
     // vertices and edges store the rendered UI GameObjects
     private List<GameObject> vertices, edges;
 
-    // The type of puzzle (0: max clique, 1: hamiltonian path, 2: min vertex cover)
-    private int puzzleType;
+    private PuzzleType puzzleType;
+    private PuzzleType? requestedPuzzleType;
     private string[] questions = {
         "Find a maximum clique in the graph. List the vertex numbers of the clique (comma separated). If there are multiple maximum cliques, you may enter any.",
         "Find a Hamiltonian path in the graph. List the vertex numbers of the path in order (comma separated). If there are multiple Hamiltonian paths, you may enter any.",
@@ -69,14 +75,15 @@ public class GraphUI : MonoBehaviour {
         edges = new List<GameObject>();
 
         System.Random rng = new System.Random();
-        puzzleType = rng.Next(3); // Generate puzzle type randomly between [0, 2]
-        questionText.text = questions[puzzleType]; // Set question text based on puzzle type
-        graph = new Graph(numNodes, edgeDensity, puzzleType == 1);
+        puzzleType = requestedPuzzleType ?? (PuzzleType)rng.Next(questions.Length);
+        questionText.text = questions[(int)puzzleType];
+        graph = new Graph(numNodes, edgeDensity, puzzleType == PuzzleType.HamiltonianPath);
         DrawGraph();
     }
 
-    public void Initialize(PuzzleActivator puzzleActivator) {
+    public void Initialize(PuzzleActivator puzzleActivator, PuzzleType? fixedPuzzleType = null) {
         activator = puzzleActivator;
+        requestedPuzzleType = fixedPuzzleType;
     }
 
     private void DrawGraph() {
@@ -160,7 +167,7 @@ public class GraphUI : MonoBehaviour {
             nodes.Add(node);
         }
 
-        if (puzzleType == 0) {
+        if (puzzleType == PuzzleType.MaximumClique) {
             // Check whether the submitted vertices form a max clique
             if (!graph.CheckClique(nodes)) {
                 StartCoroutine(ShowFeedback(AnswerResult.Failure, "Those vertices do not form a clique."));
@@ -169,7 +176,7 @@ public class GraphUI : MonoBehaviour {
             } else {
                 StartCoroutine(ShowFeedback(AnswerResult.Success, "You found a maximum clique!"));
             }
-        } else if (puzzleType == 1) {
+        } else if (puzzleType == PuzzleType.HamiltonianPath) {
             // Check whether the submitted vertices form a Hamiltonian path
             if (!graph.CheckHamiltonianPath(nodes)) {
                 StartCoroutine(ShowFeedback(AnswerResult.Failure, "That sequence is not a Hamiltonian path."));

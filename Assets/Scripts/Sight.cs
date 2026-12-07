@@ -4,8 +4,6 @@
  * Purpose: Finds a visible target using a detection radius, viewing cone, and obstruction checks.
  */
 
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class Sight : MonoBehaviour
@@ -31,17 +29,19 @@ public class Sight : MonoBehaviour
     // Rebuild detection each frame so a stale target cannot survive an obstruction or scene change.
     void Update()
     {
-        Collider[] colliders = Physics.OverlapSphere(transform.position, distance, objectsLayers);
+        Collider[] colliders = Physics.OverlapSphere(
+            transform.position, distance, objectsLayers, QueryTriggerInteraction.Ignore);
         detectedObject = null;
         for (int i = 0; i < colliders.Length; i++)
         {
             Collider collider = colliders[i];
             Vector3 directionToCollider = Vector3.Normalize(collider.bounds.center - transform.position);
-            Vector3 directionToController = Vector3.Normalize(collider.bounds.center - transform.position);
             float angleToCollider = Vector3.Angle(transform.forward, directionToCollider);
-            if (angleToCollider < angle)
+            if (angleToCollider <= angle)
             {
-                if (!Physics.Linecast(transform.position, collider.bounds.center, obstaclesLayers))
+                // Interaction and hazard triggers are not solid cover.
+                if (!Physics.Linecast(transform.position, collider.bounds.center,
+                    obstaclesLayers, QueryTriggerInteraction.Ignore))
                 {
                     // Select the first visible candidate; this is not a nearest-target search.
                     detectedObject = collider;

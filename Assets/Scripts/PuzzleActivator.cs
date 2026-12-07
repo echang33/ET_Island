@@ -10,6 +10,10 @@ public class PuzzleActivator : MonoBehaviour {
     [Tooltip("Repeatable practice: answers do not affect turrets, projectiles, doors, or tutorial completion.")]
     [SerializeField] private bool practicePuzzle;
 
+    [Tooltip("When Practice Puzzle is enabled, always use the selected puzzle type instead of choosing randomly.")]
+    [SerializeField] private bool restrictPracticePuzzleType = false;
+    [SerializeField] private GraphUI.PuzzleType practicePuzzleType = GraphUI.PuzzleType.MaximumClique;
+
     [Header("Affected Turrets")]
     [Tooltip("Turrets enraged by failure. Leave empty to affect all EnemyFSM turrets in the scene.")]
     [SerializeField] private EnemyFSM[] turrets;
@@ -33,7 +37,7 @@ public class PuzzleActivator : MonoBehaviour {
     private float previousTimeScale;
     private bool inputWasEnabled;
 
-    // Completed progression puzzles cannot be activated again. Practice remains repeatable.
+    // Main-game progression puzzles stay solved; tutorial and practice puzzles are repeatable.
     public bool solved;
 
     // Reference to BSPGenerator and the region this activator belongs to.
@@ -75,7 +79,8 @@ public class PuzzleActivator : MonoBehaviour {
         // Instantiate puzzle UI.
         activePuzzle = Instantiate(graphPuzzlePrefab);
         GraphUI puzzleUI = activePuzzle.GetComponentInChildren<GraphUI>();
-        puzzleUI.Initialize(this);
+        puzzleUI.Initialize(this, practicePuzzle && restrictPracticePuzzleType
+            ? (GraphUI.PuzzleType?)practicePuzzleType : null);
 
         // Pause gameplay and disable player input.
         Time.timeScale = 0f;
@@ -195,14 +200,6 @@ public class PuzzleActivator : MonoBehaviour {
         }
         if (bspGen != null) {
             bspGen.ClearRoom(region);
-        } else {
-            // This is tutorial level, deactivate all turrets.        
-            // Deactivate all affected turrets.
-            foreach (EnemyFSM turret in GetAffectedTurrets()) {
-                if (turret != null) {
-                    turret.Deactivate();
-                }
-            }
         }
 
         // Remove projectiles already in flight.
@@ -214,13 +211,13 @@ public class PuzzleActivator : MonoBehaviour {
             }
         }
 
-        solved = true;
+        GameManager manager = bspGen == null ? FindFirstObjectByType<GameManager>() : null;
+        bool repeatableTutorial = manager != null && manager.IsTutorial;
+        solved = !repeatableTutorial;
         ClosePuzzle();
 
-        if (bspGen == null) {
-            GameManager manager = FindFirstObjectByType<GameManager>();
-            if (manager != null) manager.CompleteTutorial();
-        }
+        if (repeatableTutorial)
+            manager.CompleteTutorial();
     }
 
     public void FailPuzzle() {
