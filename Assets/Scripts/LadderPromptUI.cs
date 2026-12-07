@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 public class InteractPromptUI : MonoBehaviour {
     private PlayerMovement player;
@@ -7,8 +8,6 @@ public class InteractPromptUI : MonoBehaviour {
 
     public void Initialize(PlayerMovement movement) {
         player = movement;
-
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
         GameObject hud = new GameObject("Interact Prompt HUD",
             typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
@@ -36,15 +35,15 @@ public class InteractPromptUI : MonoBehaviour {
         background.color = new Color(0.04f, 0.06f, 0.09f, 0.92f);
         background.raycastTarget = false;
 
-        Text label = new GameObject("Message", typeof(RectTransform), typeof(Text))
-            .GetComponent<Text>();
+        TextMeshProUGUI label = new GameObject("Message", typeof(RectTransform), typeof(TextMeshProUGUI))
+            .GetComponent<TextMeshProUGUI>();
 
         label.transform.SetParent(panel.transform, false);
-        label.font = font;
+        label.font = TMP_Settings.defaultFontAsset;
         label.fontSize = 26;
         label.text = "Press E to interact.";
         label.color = Color.white;
-        label.alignment = TextAnchor.MiddleCenter;
+        label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;
 
         RectTransform labelRect = label.GetComponent<RectTransform>();

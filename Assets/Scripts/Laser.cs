@@ -27,6 +27,12 @@ public class Laser : MonoBehaviour {
     private float elapsedSeconds;
     private GameObject generatedCylinder;
     private bool generated = false;
+    private bool motionFrozen;
+
+    // Retained when room streaming disables and re-enables this GameObject.
+    public void FreezeMotion() {
+        motionFrozen = true;
+    }
 
     private void Awake() {
         ConfigureRigidbody();
@@ -37,7 +43,7 @@ public class Laser : MonoBehaviour {
     }
 
     private void FixedUpdate() {
-        if (body == null || generatedCylinder == null) {
+        if (motionFrozen || body == null || generatedCylinder == null) {
             return;
         }
         elapsedSeconds += Time.fixedDeltaTime;

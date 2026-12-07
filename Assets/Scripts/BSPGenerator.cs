@@ -1021,7 +1021,7 @@ public class BSPGenerator : MonoBehaviour {
         region.Objs.Add(roomLight);
     }
 
-    // Called by puzzle activator on success. Opens doors and deactivates turrets.
+    // Called by puzzle activator on success. Opens doors, deactivates turrets, and freezes lasers.
     public void ClearRoom(Region region) {
         // Remove doors
         foreach (Edge edge in region.Edges) {
@@ -1034,6 +1034,13 @@ public class BSPGenerator : MonoBehaviour {
         // Deactivate all turrets in room
         foreach (EnemyFSM turret in region.Turrets) {
             turret.Deactivate();
+        }
+
+        // Freeze only this room's lasers. Their state survives respawns and room streaming.
+        foreach (GameObject obj in region.Objs) {
+            if (obj != null && obj.TryGetComponent<Laser>(out var laser)) {
+                laser.FreezeMotion();
+            }
         }
     }
 

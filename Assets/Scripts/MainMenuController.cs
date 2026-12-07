@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class MainMenuController : MonoBehaviour {
     [SerializeField] private string tutorialScene = "TutorialLevel";
@@ -19,6 +18,6 @@ public class MainMenuController : MonoBehaviour {
             return;
         }
 
-        SceneManager.LoadScene(sceneName);
+        LoadingScreen.LoadScene(sceneName);
     }
 }
