@@ -288,8 +288,18 @@ Muzzle flash demo: https://github.com/user-attachments/assets/e1ef4e41-37aa-485d
 
 Below are some videos showcasing the gameplay:
 
-General gameplay (solving puzzles, dodging lasers / turrets, toggling xray vision, entering central room):
-Final cutscene after pulling killswitch:
+General gameplay (solving puzzles, dodging lasers / turrets, toggling xray vision, entering central room): https://drive.google.com/file/d/1MPk89CHmu0wJuxXZwoBxHD0TI9A17Y2C/view?usp=sharing
+Final cutscene after pulling killswitch: https://drive.google.com/file/d/1GGrOQfC_2FFfmlVRe7CJWfYS53W18b8h/view?usp=sharing
+
+**Assets used**
+Final explosion effect: https://assetstore.unity.com/packages/p/war-fx-5669
+In this town: youtube.com/watch?v=Ja7Ffpio8ng
+Voiceover: 
+* Voice Sample: https://www.youtube.com/watch?v=vQjmCpPSNyM
+* Background Remover: https://uvrvocalremover.com/
+* Text to speech generator: https://www.youtube.com/watch?v=vQjmCpPSNyM
+
+Boss fight: https://pixabay.com/music/upbeat-boss-fight-one-400508/
 
 ## Instructions for Testing the Project
 
@@ -306,11 +316,3 @@ Final cutscene after pulling killswitch:
 - An incorrect answer activates stronger turret behavior, while a correct answer deactivates the turrets and removes existing projectiles.
 - Touching a laser or getting hit by a turret projectile kills the player and causes a respawn.
 
-
-In this town: youtube.com/watch?v=Ja7Ffpio8ng
-Voiceover: 
-* Voice Sample: https://www.youtube.com/watch?v=vQjmCpPSNyM
-* Background Remover: https://uvrvocalremover.com/
-* Text to speech generator: https://www.youtube.com/watch?v=vQjmCpPSNyM
-
-Boss fight: https://pixabay.com/music/upbeat-boss-fight-one-400508/
