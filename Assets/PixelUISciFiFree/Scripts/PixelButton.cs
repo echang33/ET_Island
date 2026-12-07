@@ -1,3 +1,9 @@
+/*
+ * PixelButton.cs
+ * Purpose: Updates pixel-art button visuals, labels, and icons for interaction states.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

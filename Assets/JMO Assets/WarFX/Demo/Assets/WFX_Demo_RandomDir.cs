@@ -1,3 +1,9 @@
+/*
+ * WFX_Demo_RandomDir.cs
+ * Purpose: Assigns a randomized initial rotation to a demo object.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using System.Collections;
 

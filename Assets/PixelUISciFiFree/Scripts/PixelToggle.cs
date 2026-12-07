@@ -1,3 +1,9 @@
+/*
+ * PixelToggle.cs
+ * Purpose: Updates pixel-art toggle visuals for interaction states.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;

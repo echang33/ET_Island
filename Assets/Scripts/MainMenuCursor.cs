@@ -1,3 +1,8 @@
+/*
+ * MainMenuCursor.cs
+ * Purpose: Unlocks and shows the mouse cursor while the main menu is active.
+ */
+
 using UnityEngine;
 
 public class MainMenuCursor : MonoBehaviour

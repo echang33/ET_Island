@@ -1,3 +1,8 @@
+/*
+ * TargetHighlight.cs
+ * Purpose: Creates and toggles X-ray highlights for targets, including central-room entrances.
+ */
+
 using UnityEngine;
 
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]

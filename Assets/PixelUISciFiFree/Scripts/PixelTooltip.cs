@@ -1,3 +1,9 @@
+/*
+ * PixelTooltip.cs
+ * Purpose: Displays and positions a pixel-art tooltip near the pointer.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using UnityEngine;
 
 namespace HeyHeyThere.PixelUISciFiFree

@@ -1,3 +1,9 @@
+/*
+ * WFX_Demo_DeleteAfterDelay.cs
+ * Purpose: Removes a demo object after a configured delay.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using System.Collections;
 

@@ -1,3 +1,9 @@
+/*
+ * UIDemo.Game.cs
+ * Purpose: Builds interactive game and menu widgets for the Pixel UI demo.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using System;
 using TMPro;
 using UnityEngine;

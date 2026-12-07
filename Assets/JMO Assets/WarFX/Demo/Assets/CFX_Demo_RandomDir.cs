@@ -1,3 +1,9 @@
+/*
+ * CFX_Demo_RandomDir.cs
+ * Purpose: Randomizes the initial direction of a demo effect.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using System.Collections;
 

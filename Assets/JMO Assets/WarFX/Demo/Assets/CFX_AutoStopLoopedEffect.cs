@@ -1,3 +1,9 @@
+/*
+ * CFX_AutoStopLoopedEffect.cs
+ * Purpose: Stops a looping demo particle effect after a configured duration.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;

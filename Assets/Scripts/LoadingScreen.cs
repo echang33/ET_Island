@@ -1,3 +1,8 @@
+/*
+ * LoadingScreen.cs
+ * Purpose: Displays a persistent loading overlay until scene loading and procedural generation finish.
+ */
+
 using System.Collections;
 using TMPro;
 using UnityEngine;

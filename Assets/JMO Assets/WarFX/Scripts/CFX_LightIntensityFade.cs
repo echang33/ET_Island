@@ -1,3 +1,9 @@
+/*
+ * CFX_LightIntensityFade.cs
+ * Purpose: Fades an effect light intensity after an optional delay.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using System.Collections;
 

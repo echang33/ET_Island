@@ -1,3 +1,9 @@
+/*
+ * PixelEditors.cs
+ * Purpose: Provides custom Inspectors for pixel-art UI components.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using UnityEditor;
 using UnityEditor.UI;
 

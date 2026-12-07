@@ -1,3 +1,8 @@
+/*
+ * PuzzleActivator.cs
+ * Purpose: Opens graph puzzles, handles practice settings and results, and applies room rewards or turret penalties.
+ */
+
 
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -15,7 +20,7 @@ public class PuzzleActivator : MonoBehaviour {
     [SerializeField] private GraphUI.PuzzleType practicePuzzleType = GraphUI.PuzzleType.MaximumClique;
 
     [Header("Affected Turrets")]
-    [Tooltip("Turrets enraged by failure. Leave empty to affect all EnemyFSM turrets in the scene.")]
+    [Tooltip("Turrets enraged by failure in handmade rooms. Leave empty to affect all turrets in the scene. Generated puzzles always affect only their own room.")]
     [SerializeField] private EnemyFSM[] turrets;
 
     private enum State {
@@ -183,6 +188,10 @@ public class PuzzleActivator : MonoBehaviour {
     }
 
     private EnemyFSM[] GetAffectedTurrets() {
+        // Generated puzzles must never enrage turrets in neighboring rooms.
+        if (bspGen != null)
+            return region != null ? region.Turrets.ToArray() : System.Array.Empty<EnemyFSM>();
+
         if (turrets != null && turrets.Length > 0)
             return turrets;
 
@@ -225,11 +234,9 @@ public class PuzzleActivator : MonoBehaviour {
             ClosePuzzle();
             return;
         }
-        if (bspGen == null) {
-            foreach (EnemyFSM turret in GetAffectedTurrets()) {
-                if (turret != null) {
-                    turret.ActivateSuperMode();
-                }
+        foreach (EnemyFSM turret in GetAffectedTurrets()) {
+            if (turret != null) {
+                turret.ActivateSuperMode();
             }
         }
 

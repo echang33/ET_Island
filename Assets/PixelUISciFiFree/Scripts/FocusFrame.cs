@@ -1,3 +1,9 @@
+/*
+ * FocusFrame.cs
+ * Purpose: Shows or hides a focus frame when a UI element is selected or deselected.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;

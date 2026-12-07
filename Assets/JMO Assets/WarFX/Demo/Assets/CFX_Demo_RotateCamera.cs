@@ -1,3 +1,9 @@
+/*
+ * CFX_Demo_RotateCamera.cs
+ * Purpose: Rotates the demo camera around its target.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using System.Collections;
 

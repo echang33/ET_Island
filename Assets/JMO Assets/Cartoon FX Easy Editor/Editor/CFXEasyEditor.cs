@@ -1,3 +1,9 @@
+/*
+ * CFXEasyEditor.cs
+ * Purpose: Provides an Editor window for editing particle-effect properties in bulk.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using UnityEditor;
 using System.Collections.Generic;

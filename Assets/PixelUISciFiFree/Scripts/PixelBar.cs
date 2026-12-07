@@ -1,3 +1,9 @@
+/*
+ * PixelBar.cs
+ * Purpose: Renders a pixel-aligned progress-bar fill while preserving its end caps.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using UnityEngine;
 
 namespace HeyHeyThere.PixelUISciFiFree

@@ -1,3 +1,8 @@
+/*
+ * PauseMenu.cs
+ * Purpose: Manages pausing, resuming, cursor state, audio pause, and the controls submenu.
+ */
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;

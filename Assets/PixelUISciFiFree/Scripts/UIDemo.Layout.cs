@@ -1,3 +1,9 @@
+/*
+ * UIDemo.Layout.cs
+ * Purpose: Builds the background and screen layouts for the Pixel UI demo.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using System.Linq;
 using TMPro;
 using UnityEngine;

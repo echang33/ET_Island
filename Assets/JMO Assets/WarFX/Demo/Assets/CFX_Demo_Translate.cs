@@ -1,3 +1,9 @@
+/*
+ * CFX_Demo_Translate.cs
+ * Purpose: Moves a demo object with optional gravity.
+ * Source: Imported JMO particle-effect asset.
+ */
+
 using UnityEngine;
 using System.Collections;
 

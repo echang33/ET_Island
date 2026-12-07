@@ -1,3 +1,8 @@
+/*
+ * GameplayPreloader.cs
+ * Purpose: Preloads a gameplay scene, generates its labyrinth, and enables gameplay when the opening hands off control.
+ */
+
 using System;
 using System.Collections;
 using System.Collections.Generic;

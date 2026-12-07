@@ -1,3 +1,9 @@
+/*
+ * TooltipArea.cs
+ * Purpose: Shows, moves, and hides a tooltip in response to pointer events.
+ * Source: Imported Pixel UI Sci-Fi Free asset.
+ */
+
 using UnityEngine;
 using UnityEngine.EventSystems;
 
