@@ -12,9 +12,8 @@ using UnityEngine;
 public class BSPGenerator : MonoBehaviour {
     public Transform player;
 
-    [Header("Generated Spawn")]
-    [Tooltip("Marker moved to the retained room whose center has the greatest X + Y + Z sum.")]
-    public Transform spawn;
+    [Header("Game Manager")]
+    public GameManager gameManager;
 
     [Header("Bounds")]
     [Tooltip("Minimum corner in generator-local space; the object's transform places the building in the world.")]
@@ -281,8 +280,8 @@ public class BSPGenerator : MonoBehaviour {
 
         // Set player spawn point
         Vector3 spawnPoint = spawnRoom.Center;
-        spawn.position = generatedRoot.TransformPoint(spawnPoint);
-
+        gameManager.spawn.position = generatedRoot.TransformPoint(spawnPoint);
+        
         // Set current room as spawn room
         curRegion = spawnRoom;
         SetCurRegionActive();

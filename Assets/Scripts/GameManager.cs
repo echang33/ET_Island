@@ -1,9 +1,9 @@
 /*
  * GameManager.cs
- * Team members: Ethan Chang, Ryan Wu, Steven Tan
  * Purpose: Manages lives, respawning, and game over.
  */
 
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.EventSystems;
@@ -20,6 +20,10 @@ public class GameManager : MonoBehaviour
     public Rigidbody playerRigidbody;
     public MonoBehaviour[] controlScripts;
 
+    [Header("Level Generation")]
+    [Tooltip("Generator that assigns the spawn after procedural generation.")]
+    [SerializeField] private BSPGenerator generator;
+
     [Header("Lives")]
     public HeartUI heartUI;
     public int maxLives = 3;
@@ -28,9 +32,8 @@ public class GameManager : MonoBehaviour
 
     [Header("Respawn")]
     public float respawnDelay = 1f;
-    public Transform normalSpawn;
-    public Transform alternateSpawn;
-    public bool useAlternateSpawn;
+    public Transform spawn;
+    public string mainMenuScene = "MainMenu";
 
     [Header("Death UI")]
     [FormerlySerializedAs("gameOverText")]
@@ -49,57 +52,114 @@ public class GameManager : MonoBehaviour
     private float nextActionTime;
     private bool wasKinematic;
     private bool[] originalControlStates;
+    private bool originalControlsCaptured;
+    private bool startupReady;
 
-    void Start()
+    private IEnumerator Start()
     {
-        if (playerLife == null && player != null)
-            playerLife = player.GetComponent<Life>();
+        ResolveReferences();
 
-        if (player == null && playerLife != null)
-            player = playerLife.transform;
+        if (player == null || playerLife == null)
+        {
+            Debug.LogError("GameManager needs a valid Player and Life reference.", this);
+            enabled = false;
+            yield break;
+        }
 
-        if (playerRigidbody == null && player != null)
+        if (playerRigidbody == null)
             playerRigidbody = player.GetComponent<Rigidbody>();
 
-        if (playerLife == null)
-        {
-            Debug.LogError("GameManager needs a Player Life reference.");
-            enabled = false;
-            return;
-        }
+        CaptureControlStates();
+        SetControls(false);
 
         lives = maxLives;
         startingHealth = playerLife.amount;
-        // Existing scenes can leave this list empty; still freeze player controls on death.
-        if (controlScripts == null || controlScripts.Length == 0)
-        {
-            controlScripts = new MonoBehaviour[] {
-                player.GetComponent<PlayerMovement>(), player.GetComponent<PlayerInput>()
-            };
-        }
-        originalControlStates = new bool[controlScripts.Length];
-        MoveToSpawn();
-        playerLife.onDeath.AddListener(HandleDeath);
-        if (deathText != null) deathText.gameObject.SetActive(false);
-        if (gameOverPanel != null) gameOverPanel.SetActive(false);
+
+        if (deathText != null)
+            deathText.gameObject.SetActive(false);
+
+        if (gameOverPanel != null)
+            gameOverPanel.SetActive(false);
+
         if (gameOverRestartButton != null)
             gameOverRestartButton.onClick.AddListener(RestartGame);
+
+        // Wait until procedural generation has assigned the spawn position.
+        if (generator != null)
+        {
+            while (!generator.IsGenerated)
+                yield return null;
+
+            // The generator assigns its spawn through GameManager.spawn.
+            if (spawn == null)
+            {
+                Debug.LogError(
+                    "BSPGenerator finished, but GameManager.spawn is not assigned.",
+                    this);
+                yield break;
+            }
+        }
+
+        MoveToSpawn();
+
+        playerLife.onDeath.AddListener(HandleDeath);
+        SetControls(true);
+        startupReady = true;
     }
 
-    void Update()
+    private void ResolveReferences()
     {
-        if (Time.timeScale <= 0f) return;
-        if (state == State.Respawning &&
-            Time.time >= nextActionTime)
+        if (player == null && playerLife != null)
+            player = playerLife.transform;
+
+        if (playerLife == null && player != null)
+            playerLife = player.GetComponent<Life>();
+
+        if (playerRigidbody == null && player != null)
+            playerRigidbody = player.GetComponent<Rigidbody>();
+    }
+
+    private void CaptureControlStates()
+    {
+        if (controlScripts == null || controlScripts.Length == 0)
+        {
+            controlScripts = new MonoBehaviour[]
+            {
+                player != null ? player.GetComponent<PlayerMovement>() : null,
+                player != null ? player.GetComponent<PlayerInput>() : null
+            };
+        }
+
+        originalControlStates = new bool[controlScripts.Length];
+
+        for (int i = 0; i < controlScripts.Length; i++)
+        {
+            originalControlStates[i] =
+                controlScripts[i] != null && controlScripts[i].enabled;
+        }
+
+        originalControlsCaptured = true;
+    }
+
+    private void Update()
+    {
+        if (!startupReady || Time.timeScale <= 0f)
+            return;
+
+        if (state == State.Respawning && Time.time >= nextActionTime)
         {
             MoveToSpawn();
-            if (deathText != null) deathText.gameObject.SetActive(false);
+
+            if (deathText != null)
+                deathText.gameObject.SetActive(false);
+
             playerLife.Revive(startingHealth);
             SetControls(true);
             state = State.Playing;
         }
         else if (state == State.Playing &&
-                 killOnFall && player != null &&
+                 killOnFall &&
+                 player != null &&
                  player.position.y < killHeight)
         {
             playerLife.amount = 0f;
@@ -108,36 +168,62 @@ public class GameManager : MonoBehaviour
 
     private void HandleDeath()
     {
-        if (state != State.Playing) return;
-        // A projectile may kill the player in the same physics step that opens
-        // a puzzle. Release that pause before respawn/game-over takes control.
-        foreach (PuzzleActivator activator in FindObjectsByType<PuzzleActivator>(FindObjectsSortMode.None))
+        if (!startupReady || state != State.Playing)
+            return;
+
+        foreach (PuzzleActivator activator in
+                 FindObjectsByType<PuzzleActivator>(FindObjectsSortMode.None))
+        {
             activator.CancelForPlayerDeath(player);
+        }
+
         lives--;
-        if (heartUI != null) heartUI.LoseHeart();
-        // Freeze player and camera controls
+
+        if (heartUI != null)
+            heartUI.LoseHeart();
+
         SetControls(false);
+
         if (lives > 0)
         {
             state = State.Respawning;
-            if (deathText != null) deathText.gameObject.SetActive(true);
+
+            if (deathText != null)
+                deathText.gameObject.SetActive(true);
+
             nextActionTime = Time.time + respawnDelay;
         }
         else
         {
             state = State.GameOver;
-            if (deathText != null) deathText.gameObject.SetActive(false);
+
+            if (deathText != null)
+                deathText.gameObject.SetActive(false);
+
             if (gameOverPanel != null)
             {
                 gameOverPanel.transform.SetAsLastSibling();
                 gameOverPanel.SetActive(true);
             }
+
             Time.timeScale = 0f;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+
             if (gameOverRestartButton != null && EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(gameOverRestartButton.gameObject);
+                EventSystem.current.SetSelectedGameObject(
+                    gameOverRestartButton.gameObject);
         }
+    }
+
+    public void BeatGame()
+    {
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        SceneManager.LoadScene(mainMenuScene);
     }
 
     public void RestartGame()
@@ -146,74 +232,84 @@ public class GameManager : MonoBehaviour
         AudioListener.pause = false;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+
         Scene scene = SceneManager.GetActiveScene();
+
 #if UNITY_EDITOR
-        // TestLevel can be played in the Editor without being in Build Settings.
+        // Allows testing a scene directly in the Editor, even if it is not
+        // included in the build scene list.
         if (scene.buildIndex < 0)
         {
             UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
-                scene.path, new LoadSceneParameters(LoadSceneMode.Single));
+                scene.path,
+                new LoadSceneParameters(LoadSceneMode.Single));
             return;
         }
 #endif
+
         SceneManager.LoadScene(scene.path);
     }
 
     private void SetControls(bool enable)
     {
-        for (int i = 0; i < controlScripts.Length; i++)
+        if (controlScripts != null)
         {
-            if (controlScripts[i] == null) continue;
-            if (!enable) {
-                originalControlStates[i] = controlScripts[i].enabled;
+            for (int i = 0; i < controlScripts.Length; i++)
+            {
+                if (controlScripts[i] == null)
+                    continue;
+
+                if (enable)
+                {
+                    controlScripts[i].enabled =
+                        originalControlsCaptured && originalControlStates[i];
+                }
+                else
+                {
+                    controlScripts[i].enabled = false;
+                }
             }
-            controlScripts[i].enabled =
-                enable ? originalControlStates[i] : false;
         }
 
-        if (playerRigidbody != null)
+        if (playerRigidbody == null)
+            return;
+
+        if (!enable)
         {
-            if (!enable)
-            {
-                wasKinematic = playerRigidbody.isKinematic;
+            wasKinematic = playerRigidbody.isKinematic;
 
-                if (!wasKinematic)
-                {
-                    playerRigidbody.velocity = Vector3.zero;
-                    playerRigidbody.angularVelocity = Vector3.zero;
-                }
-
-                playerRigidbody.isKinematic = true;
-            }
-            else
+            if (!wasKinematic)
             {
-                playerRigidbody.isKinematic = wasKinematic;
+                playerRigidbody.velocity = Vector3.zero;
+                playerRigidbody.angularVelocity = Vector3.zero;
             }
+
+            playerRigidbody.isKinematic = true;
+        }
+        else
+        {
+            playerRigidbody.isKinematic = wasKinematic;
         }
     }
 
     private void MoveToSpawn()
     {
-        Transform spawn = useAlternateSpawn
-            ? alternateSpawn : normalSpawn;
-
-        if (spawn == null || player == null) return;
+        if (spawn == null || player == null)
+        {
+            Debug.LogError("GameManager cannot move the player: spawn or player is missing.", this);
+            return;
+        }
 
         if (playerRigidbody != null)
         {
             playerRigidbody.position = spawn.position;
             playerRigidbody.rotation = spawn.rotation;
-
-            if (!playerRigidbody.isKinematic)
-            {
-                playerRigidbody.velocity = Vector3.zero;
-                playerRigidbody.angularVelocity = Vector3.zero;
-            }
+            playerRigidbody.velocity = Vector3.zero;
+            playerRigidbody.angularVelocity = Vector3.zero;
         }
         else
         {
-            player.SetPositionAndRotation(
-                spawn.position, spawn.rotation);
+            player.SetPositionAndRotation(spawn.position, spawn.rotation);
         }
     }
 
@@ -221,6 +317,7 @@ public class GameManager : MonoBehaviour
     {
         if (playerLife != null)
             playerLife.onDeath.RemoveListener(HandleDeath);
+
         if (gameOverRestartButton != null)
             gameOverRestartButton.onClick.RemoveListener(RestartGame);
     }

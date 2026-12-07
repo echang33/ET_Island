@@ -19,9 +19,7 @@ public class KillSwitch : MonoBehaviour {
 
     [Header("Explosion")]
     [SerializeField] private ParticleSystem explosionParticles;
-
-    [Header("Timing")]
-    [SerializeField] private float endingDuration = 4f;
+    [SerializeField] private AudioSource epicTrack;
 
     private bool triggered;
 
@@ -35,12 +33,13 @@ public class KillSwitch : MonoBehaviour {
         rb.useGravity = false;
 
         triggered = true;
-        StartCoroutine(PlayEnding());
+        PlayEnding();
     }
 
-    private IEnumerator PlayEnding() {
+    private void PlayEnding() {
         gameplayCamera.Priority.Value = 0;
         explosionCamera.Priority.Value = 1;
+        PlayEpicTrack();
         
         // Set center of cutscene camera path to the killswitch location
         dollySpline.transform.position = transform.position;
@@ -50,13 +49,23 @@ public class KillSwitch : MonoBehaviour {
 
         // Play cutscene
         endingDirector.Play();
-
-        yield return new WaitForSeconds(endingDuration);
-
-        // Trigger your game-over UI or scene transition here.
     }
 
     public void PlayExplosionParticles() {
         explosionParticles.Play();
+    }
+
+    public void PlayEpicTrack() {
+        if (epicTrack == null) {
+            Debug.LogError("Assign an AudioSource for the epic track.", this);
+            return;
+        }
+
+        // Pause all normal AudioSources across the scene.
+        AudioListener.pause = true;
+
+        // Let this source play despite the listener being paused.
+        epicTrack.ignoreListenerPause = true;
+        epicTrack.Play();
     }
 }
