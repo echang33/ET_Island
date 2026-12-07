@@ -34,6 +34,7 @@ public class GameManager : MonoBehaviour
     public float respawnDelay = 1f;
     public Transform spawn;
     public string mainMenuScene = "MainMenu";
+    public string endScene = "EndScene";
 
     [Header("Death UI")]
     [FormerlySerializedAs("gameOverText")]
@@ -223,7 +224,7 @@ public class GameManager : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
-        SceneManager.LoadScene(mainMenuScene);
+        SceneManager.LoadScene(endScene);
     }
 
     public void RestartGame()

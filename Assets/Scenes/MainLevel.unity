@@ -556,8 +556,8 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: 8acf202e66a8e70459a333949bc26e02, type: 3}
-  m_Resource: {fileID: 8300000, guid: 8acf202e66a8e70459a333949bc26e02, type: 3}
+  m_audioClip: {fileID: 8300000, guid: 5bf289098e0ad9e42a731a079feb3b0e, type: 3}
+  m_Resource: {fileID: 8300000, guid: 5bf289098e0ad9e42a731a079feb3b0e, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -810,7 +810,7 @@ MonoBehaviour:
   explosionCamera: {fileID: 161512615}
   endingDirector: {fileID: 271359317}
   dollySpline: {fileID: 2136296846}
-  explosionParticles: {fileID: 2094160766}
+  explosionParticles: {fileID: 1908345320}
   epicTrack: {fileID: 937068816}
 --- !u!135 &1079459263
 SphereCollider:
@@ -1245,7 +1245,7 @@ Transform:
   - {fileID: 1079459266}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &1186337825
+--- !u!1001 &1686764093
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -1271,15 +1271,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400002, guid: 6ecf76dc4f268d340b2666896a954bcc, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 88.69026
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 400002, guid: 6ecf76dc4f268d340b2666896a954bcc, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 57.6
+      value: 138.5
       objectReference: {fileID: 0}
     - target: {fileID: 400002, guid: 6ecf76dc4f268d340b2666896a954bcc, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 15.650787
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 400002, guid: 6ecf76dc4f268d340b2666896a954bcc, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1309,6 +1309,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 11400000, guid: 6ecf76dc4f268d340b2666896a954bcc, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 19800000, guid: 6ecf76dc4f268d340b2666896a954bcc, type: 3}
       propertyPath: playOnAwake
       value: 0
@@ -1436,6 +1440,34 @@ PrefabInstance:
     - target: {fileID: 19800012, guid: 6ecf76dc4f268d340b2666896a954bcc, type: 3}
       propertyPath: InitialModule.startSizeZ.minMaxState
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 19900000, guid: 6ecf76dc4f268d340b2666896a954bcc, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 19900002, guid: 6ecf76dc4f268d340b2666896a954bcc, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 19900004, guid: 6ecf76dc4f268d340b2666896a954bcc, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 19900006, guid: 6ecf76dc4f268d340b2666896a954bcc, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 19900008, guid: 6ecf76dc4f268d340b2666896a954bcc, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 19900010, guid: 6ecf76dc4f268d340b2666896a954bcc, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 19900012, guid: 6ecf76dc4f268d340b2666896a954bcc, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1867,11 +1899,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!198 &2094160766 stripped
+--- !u!198 &1908345320 stripped
 ParticleSystem:
   m_CorrespondingSourceObject: {fileID: 19800002, guid: 6ecf76dc4f268d340b2666896a954bcc,
     type: 3}
-  m_PrefabInstance: {fileID: 1186337825}
+  m_PrefabInstance: {fileID: 1686764093}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &2111355691 stripped
 GameObject:
@@ -3193,7 +3225,7 @@ SceneRoots:
   - {fileID: 2136296847}
   - {fileID: 271359318}
   - {fileID: 161512616}
-  - {fileID: 1186337825}
   - {fileID: 945689926}
   - {fileID: 1142273840}
   - {fileID: 937068817}
+  - {fileID: 1686764093}
