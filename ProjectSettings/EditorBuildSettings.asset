@@ -17,5 +17,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/PuzzleScene.unity
     guid: b0a719e452d7ce146b62e92b2d9f0afb
+  - enabled: 1
+    path: Assets/EndScene.unity
+    guid: 5f2a37713c3c4e34a90d83eca1258461
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0
