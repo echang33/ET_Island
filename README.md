@@ -356,9 +356,10 @@ Effects:
 
 - Open the Unity project and load the scene `OpeningScene`.
 - Press the Play button in the Unity Editor to start the game.
-- Use **Space** to advance the opening monologue, then choose **Tutorial** or **Play** from the main menu. Wait for the loading screen to finish before playing.
-- For a shorter Editor test, open `TutorialLevel` or `MainLevel` directly. Scene selection no longer uses the old "Use Alternate Spawn" checkbox.
-- In the tutorial, press and release any key to dismiss the startup instructions. Try the three practice stands near spawn before attempting the obstacle course.
+- Use **Space** to advance the opening monologue, then choose **Tutorial** or **Play** from the main menu. 
+- In the tutorial, there are three practice stands near spawn (behind the player), in addition to an obstacle course if you climb up the ladder.
+- In the main level, solve room puzzles to open doors and disable turrets, then use the highlighted entrances to reach the central room. Lasers remain hazardous after a room is cleared.
+- Once you reach the central room, parkour up the spiral platforms to reach the killswitch (glowing orb). Jump into the killswitch to trigger the final cutscene and closing monologue.
 
 | Control | Action |
 | --- | --- |
@@ -370,12 +371,3 @@ Effects:
 | W / S on a ladder | Climb up / down |
 | Hold Q | Highlight entrances to the central room |
 | Esc / M | Open or close the pause menu |
-| Enter in the answer field | Submit a comma-separated list of vertex numbers |
-
-- In the main level, solve room puzzles to open doors and disable turrets, then use the highlighted entrances to reach the central parkour route. Lasers remain hazardous after a room is cleared.
-- Check that an incorrect answer activates super mode only for that room, and that dying removes super mode without resetting previously cleared rooms. Respawning should refill sprint stamina.
-- After losing all three lives, use **Restart** on Game Over. Also test **Restart** from the pause menu; both should show the loading screen and reset the level.
-- In the tutorial, verify that practice answers do not affect the obstacle-room turrets. Completing the non-practice puzzle should return the player to spawn and allow another attempt.
-- Reach the killswitch to test the final cutscene, closing monologue, and ending buttons.
-- For a web build, keep `OpeningScene` as the first enabled scene in Build Settings. `PuzzleScene` can remain unchecked because puzzle UI is instantiated from a prefab inside the current level.
-
