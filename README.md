@@ -296,7 +296,7 @@ Part 4 builds on the previous checkpoint's movement, sound, UI, and puzzle syste
 <img src="./Screenshots/MainMenu.png" alt="Main menu with Tutorial, Play, and Quit buttons" width="500">
 
 <img src="./Screenshots/PracticePuzzle.png" alt="Tutorial practice stands labeled Minimum Vertex Cover, Hamiltonian Path, and Maximum Clique" width="500">
-<img src="./Screenshots/Nuke.png" alt="Final cutscene with data center blowing up" width="500">
+<img src="./Screenshots/nuke.png" alt="Final cutscene with data center blowing up" width="500">
 
 
 **General Gameplay Changes**
