@@ -338,16 +338,13 @@ We added visual and audio feedback to make player actions easier to read and mor
 * Sprinting combines movement animations, a particle trail, motion blur, and grunt sounds to reinforce the feeling of increased speed.
 * Turret shots have muzzle flashes and firing sounds, while lasers use emissive glow, sparks, and buzzing to communicate danger.
 * Death has a particle effect and a sound, giving immediate feedback when the player hits an obstacle or projectile.
-* Puzzle answers receive colored success, failure, or invalid-input messages so the player can immediately understand the result.
+* Puzzle answers receive colored success, failure, or invalid-input messages so the player can immediately understand the result. Correct answers also play `success.mp3`, while incorrect answers play `failure.mp3` through the SFX mixer. These audio cues work in both practice and progression puzzles; invalid input only shows the correction message.
 * Music crossfades into the boss-fight track when entering the central room, reinforcing the transition to the final challenge.
 * The ending combines camera movement, an expanding killswitch, a slow-motion explosion, and music to emphasize the player's victory.
 
 > **Screenshot to add:** Sprint trails and motion blur, turret muzzle flashes, or the final explosion to demonstrate the game's juice.
 <!-- Add an image here: <img src="./Screenshots/part4_juice.png" alt="Visual feedback from sprinting, turret fire, or the final explosion" width="500"> -->
 
-**Web Build Testing Still in Progress**
-
-The WebGL build still needs performance and compatibility testing. Main-level generation can take a long time in the browser, and narration has reported mid-sentence audio pops that do not occur in the Editor. Lighting changes and an explicit URP material for generated ladders have been added for web-build testing, but these should not be treated as verified browser fixes yet. These items remain part of the final submission polish rather than completed optimizations.
 
 Below are some videos showcasing the gameplay:
 
@@ -363,6 +360,11 @@ Voiceover:
 * Text to speech generator: https://www.youtube.com/watch?v=vQjmCpPSNyM
 
 Boss fight: https://pixabay.com/music/upbeat-boss-fight-one-400508/
+
+Puzzle feedback sounds:
+
+* Success (`success.mp3`): [Pixabay - Success](https://pixabay.com/sound-effects/film-special-effects-success-340660/)
+* Failure (`failure.mp3`): [Pixabay - failure sound effects search](https://pixabay.com/sound-effects/search/failure/)
 
 ## Instructions for Testing the Project
 

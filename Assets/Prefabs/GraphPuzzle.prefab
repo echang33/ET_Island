@@ -589,6 +589,11 @@ MonoBehaviour:
   edgeContainer: {fileID: 5480482340487463078}
   vertexContainer: {fileID: 4914390539292528568}
   answerBox: {fileID: 2130360667587754547}
+  successSound: {fileID: 8300000, guid: 2bad9f585b4372d4499094e861bc94f1, type: 3}
+  failureSound: {fileID: 8300000, guid: f15bc7f37b951b94fbff154a975c8f59, type: 3}
+  feedbackMixerGroup: {fileID: 8365013501773212979, guid: 6a5dcd593513a0f4abd46d7093a1f10b,
+    type: 2}
+  feedbackVolume: 0.75
 --- !u!1 &4113838131440396707
 GameObject:
   m_ObjectHideFlags: 0

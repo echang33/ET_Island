@@ -7,6 +7,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.UI;
 using TMPro;
 
@@ -45,6 +46,10 @@ public class GraphUI : MonoBehaviour {
 
     [Header("Answer Feedback")]
     [Min(0.25f)] [SerializeField] private float resultDisplaySeconds = 2f;
+    [SerializeField] private AudioClip successSound;
+    [SerializeField] private AudioClip failureSound;
+    [SerializeField] private AudioMixerGroup feedbackMixerGroup;
+    [SerializeField, Range(0f, 1f)] private float feedbackVolume = 0.75f;
     private bool showingFeedback;
     private GameObject feedbackPanel;
     private TMP_Text feedbackText;
@@ -198,6 +203,7 @@ public class GraphUI : MonoBehaviour {
     private IEnumerator ShowFeedback(AnswerResult result, string message) {
         showingFeedback = true;
         answerBox.interactable = false;
+        PlayResultSound(result);
         if (feedbackPanel == null) CreateFeedbackPanel();
 
         string title = result == AnswerResult.Success ? "Puzzle solved!"
@@ -222,6 +228,24 @@ public class GraphUI : MonoBehaviour {
             answerBox.Select();
             answerBox.ActivateInputField();
         }
+    }
+
+    private void PlayResultSound(AnswerResult result) {
+        AudioClip clip = result == AnswerResult.Success ? successSound
+            : result == AnswerResult.Failure ? failureSound : null;
+        if (clip == null) return;
+
+        // Keep the sound independent so closing the puzzle cannot cut it off.
+        GameObject soundObject = new GameObject("Puzzle Result Sound");
+        AudioSource source = soundObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.loop = false;
+        source.spatialBlend = 0f;
+        source.outputAudioMixerGroup = feedbackMixerGroup;
+        source.volume = feedbackVolume;
+        source.clip = clip;
+        source.Play();
+        Destroy(soundObject, clip.length + 0.1f);
     }
 
     private void CreateFeedbackPanel() {
