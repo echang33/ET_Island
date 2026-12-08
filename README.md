@@ -117,7 +117,7 @@ There are also some difficulties in procedural generation. Currently, there is n
 
 For last minute features, we plan on adding a difficulty setting (easy, medium, hard). Harder difficulty settings will have slightly larger graph puzzles, more lasers, faster turrets, and less entrances to the final central room. This should not be too hard to do since everything is procedurally generated and already has parameters that can tune these things.
 
-Additionally, we plan on polishing the UI menus. Currently not all buttons use the same UI assets, so we will make those consistent. Loading the labryinth is also quite slow (workable on local computers, but unbearably slow on itch.io), so we may try to optimize that. Also, there appear to be some issues in the web build (lighting is messed up, some textures not showing up) which we will work on fixing.
+Additionally, we plan on polishing the UI menus. Currently not all buttons use the same UI assets, so we will make those consistent. 
 
 ## Development
 
@@ -338,6 +338,7 @@ Below are some videos showcasing the gameplay:
 * Final cutscene after pulling killswitch: https://drive.google.com/file/d/1GGrOQfC_2FFfmlVRe7CJWfYS53W18b8h/view?usp=sharing
 
 **Assets used**
+
 Audio:
 * In this town: https://www.youtube.com/watch?v=Ja7Ffpio8ng
 * Voice Sample: https://www.youtube.com/watch?v=vQjmCpPSNyM
@@ -347,7 +348,7 @@ Audio:
 * Success (`success.mp3`): [Pixabay - Success](https://pixabay.com/sound-effects/film-special-effects-success-340660/)
 * Failure (`failure.mp3`): [Pixabay - failure sound effects search](https://pixabay.com/sound-effects/search/failure/)
 
-Effects
+Effects:
 * Final explosion effect: https://assetstore.unity.com/packages/p/war-fx-5669
 
 
