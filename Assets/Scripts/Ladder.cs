@@ -53,6 +53,11 @@ public class Ladder : MonoBehaviour {
 
     [ContextMenu("Generate Ladder")]
     public void GenerateLadder() {
+        // Runtime primitives do not get URP's Editor-only default material in a build.
+        if (ladderMaterial == null) {
+            ladderMaterial = Resources.Load<Material>("Ladder");
+        }
+
         Transform previousGeometry = transform.Find("GeneratedGeometry");
         if (previousGeometry != null) {
             DestroyGenerated(previousGeometry.gameObject);

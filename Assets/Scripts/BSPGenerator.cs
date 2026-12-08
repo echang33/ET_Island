@@ -136,8 +136,8 @@ public class BSPGenerator : MonoBehaviour {
             MinInt = Min + wallThickness * Vector3.one;
             MaxInt = Max - wallThickness * Vector3.one;
 
-            FloorMat = new Material(Shader.Find("Standard"));
-            WallMat = new Material(Shader.Find("Standard"));
+            // Leaf rooms receive materials from the generator's serialized palettes.
+            // Avoid looking up a built-in shader that may be stripped from URP builds.
             MinFaces = new List<Face>();
             MaxFaces = new List<Face>();
             Neighbors = new List<Region>();

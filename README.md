@@ -269,22 +269,85 @@ Muzzle flash demo: https://github.com/user-attachments/assets/e1ef4e41-37aa-485d
 
 ### Project Part 4: Finishing Touches
 
+Part 4 builds on the previous checkpoint's movement, sound, UI, and puzzle systems to create a complete run through the data center. The main additions are populated procedural rooms, the central parkour challenge, a connected opening-to-ending game loop, repeatable tutorial puzzles, and clearer feedback for progression and failure.
+
 **Procedural Generation**
-* Added procedural turret and laser generation to rooms.
-* Lasers generate in two ways. Some rooms have static lasers (which may generate diagonally), while other rooms have oscillating lasers (which are always axis aligned)
-* To avoid collisions of generated obstacles, each face now stores the bounding boxes of all objects generated on that face. During generation, evenly placement points are randomly sampled, and the first point where placement would not collide with any existing bounding boxes is chosen. This system is not perfect as it does not guarantee that generated slopes do not collide in 3D spaces, but it avoids most problematic generations that would make a level impossible.
-* The central room containing the killswitch is also procedurally generated. Platforms are generated in a spiral from the ground upwards to the killswitch. Lasers are randomly generated to span the massive room.
-* Ladders are generated on adjacent rooms with a large height difference in the floor of the central room, to ensure the player can always traverse the terrain.
+
+* Generated rooms now contain turrets and laser obstacles in addition to puzzle stands and locked doors. The starting room is kept free of these obstacles to avoid immediately killing the player on spawn.
+* Lasers generate in two patterns: static beams, which may cross a room diagonally, and oscillating beams, which are axis aligned and move back and forth.
+* Obstacle placement now tracks occupied rectangles on each room face. Candidate placement points are shuffled, and the generator selects a position that does not overlap an occupied area. This reduces blocked openings and overlapping obstacles, but does not guarantee that slopes never intersect in 3D.
+* The central killswitch room is procedurally generated too. Platforms form a rising square spiral toward the killswitch, while long laser beams span the central space. Platform size, spacing, height changes, and laser counts are configurable.
+* Additional ladders connect adjacent areas with large height differences around the central room. A ladder also connects the approach to the spiral platform route.
+* Gameplay objects in distant rooms are disabled until the player approaches. Cleared doors and disabled turrets retain their state when rooms are reactivated.
+
+> **Screenshot to add:** A generated room showing turrets, laser obstacles, a puzzle stand, and connecting doorways.
+<!-- Add an image here: <img src="./Screenshots/part4_generated_room.png" alt="Generated room with turrets, lasers, and a puzzle stand" width="500"> -->
+
+> **Screenshot to add:** An overview of the central spiral, long laser beams, and ladders between different elevations.
+<!-- Add an image here: <img src="./Screenshots/part4_central_parkour.png" alt="Procedural central-room parkour route leading to the killswitch" width="500"> -->
 
 **Closed Game Loop**
-* A closed game loop was implemented. At the start, an opening scene with a monologue explains the backstory. After that, the player is taken to a main menu page which has tutorial, play, and quit buttons.
-* The tutorial room was improved to include 3 puzzle stands right at the start, one for each type of puzzle, allowing the player to practice as many times as they want.
-* In the actual level, when you die, if you have lives left, you respawn in the first room but keep your progress on cleared rooms. If you run out of lives, you have to restart completely losing all of your progress.
-* If you successfully enter the final room and pull the killswitch (by jumping into it), you trigger a cutscene which pans around the central room, and shows the killswitch expanding and exploding in slow motion. After that, it takes you to a closing monologue, indicating you have beaten the game. After, you can return to the main menu or quit the game.
+
+* The opening scene introduces Chi Poh-Le and Epsilon Tau through a text monologue with narration. Space advances the text, and the sequence leads to a main menu with Tutorial, Play, and Quit buttons.
+* Tutorial and main gameplay now use separate scenes selected from the menu, replacing the old testing-only spawn toggle.
+* The tutorial starts with three repeatable practice stands: maximum clique, Hamiltonian path, and minimum vertex cover. Each stand generates new graphs of its selected type. Practice answers do not affect turrets or progression.
+* Completing the tutorial's non-practice puzzle returns the player to the tutorial spawn. The puzzle can be attempted again, and the tutorial turrets remain active. Players can use the pause menu to return to the main menu when they want to begin the main level.
+* In the main level, death returns the player to the starting room if lives remain. Open doors and disabled turrets stay cleared, while sprint stamina refills completely. Losing all three lives displays Game Over; Restart reloads the level and resets progress.
+* Reaching and touching the killswitch triggers the final cutscene. The camera moves around the central room while the killswitch expands and the explosion plays in slow motion. A closing monologue follows, with options to play again or quit. Playing again returns to the opening sequence.
+
+> **Screenshot to add:** The opening monologue and main menu showing the Tutorial and Play choices.
+<!-- Add images here: <img src="./Screenshots/part4_opening.png" alt="Opening monologue introducing the story" width="500"> <img src="./Screenshots/part4_main_menu.png" alt="Main menu with Tutorial and Play buttons" width="500"> -->
+
+> **Screenshot to add:** The three practice puzzle stands near the tutorial spawn.
+<!-- Add an image here: <img src="./Screenshots/part4_practice_puzzles.png" alt="Tutorial practice stands for the three graph puzzle types" width="500"> -->
+
+> **Screenshot to add:** The final explosion cutscene or the closing monologue.
+<!-- Add an image here: <img src="./Screenshots/part4_ending.png" alt="Killswitch explosion during the final cutscene" width="500"> -->
 
 **General Gameplay Changes**
-* The Q button was added to turn on xray vision, allowing you to see all of the entraces to the central room (highlighted in red). This allows the player to know which direction they should advance in to make progress in the game.
-* When you complete a puzzle, a UI screen now pops up showing if you did it correctly. If you fail, the turrets in that room turn into super mode, shooting very fast. If you die, all turrets reset to normal mode.
+
+* Holding Q highlights entrances to the central room in red through surrounding geometry, helping the player choose a route through the labyrinth.
+* Puzzle submissions now show visual confirmation for correct answers, incorrect answers, and invalid input. Players submit comma-separated vertex numbers with Enter; Hamiltonian path answers must list the vertices in traversal order.
+* Solving a main-level puzzle removes that room's doors, disables its turrets, and clears projectiles already in flight. Lasers continue moving, so a cleared room can still contain hazards.
+* Failing a non-practice puzzle activates super mode for the affected turrets. In the main level, only the current puzzle's room is affected. Super mode increases firing rate, projectile speed, and sight range; repeated failures do not stack the boosts.
+* Death turns off super mode for all turrets, including those in distant inactive rooms. Turrets already disabled by completed puzzles remain disabled.
+* After a puzzle closes, the player must leave its activation area before it can be triggered again. Completed main-level puzzles remain solved, while tutorial puzzles can be repeated.
+
+> **Screenshot to add:** The red entrance highlights while holding Q.
+<!-- Add an image here: <img src="./Screenshots/part4_entrance_highlights.png" alt="Central-room entrances highlighted through walls" width="500"> -->
+
+> **Screenshot to add:** Puzzle answer feedback and the Game Over screen with its Restart button.
+<!-- Add images here: <img src="./Screenshots/part4_puzzle_feedback.png" alt="Visual feedback after submitting a puzzle answer" width="500"> <img src="./Screenshots/part4_game_over.png" alt="Game Over screen after losing all three lives" width="500"> -->
+
+**Audio, UI, and Loading**
+
+* The opening monologue uses eight narration clips across seven text screens, with clips seven and eight playing consecutively on the final screen. Background music is lowered while narration plays.
+* `InThisTown.wav` plays in the opening scene and main menu. Regular main-level gameplay uses `Atmos 5.wav`; entering the central room crossfades to `bossfight.mp3`, and leaving or respawning fades back to the regular track.
+* Audio is organized through the Music, SFX, Huss, and Voice mixer groups. Turret firing now uses SFX at a lower volume. Laser buzzing is limited to the eight nearest audible sources so generated lasers do not exhaust the available audio channels.
+* A black loading screen appears when selecting a level or restarting from the pause or Game Over menus. It stays visible through level loading and procedural generation; it provides feedback without removing the cost of generation.
+* Gameplay UI uses the monologue's font, with smaller text retained in the pause menu. Startup instructions draw above the player portrait and hearts, and the sprint bar hides while a puzzle is open.
+* Project scripts now have file headers identifying the team and each script's purpose.
+
+> **Screenshot to add:** The black loading screen and the updated pause/controls menu.
+<!-- Add images here: <img src="./Screenshots/part4_loading.png" alt="Loading screen displayed while the level is generated" width="500"> <img src="./Screenshots/part4_pause_menu.png" alt="Updated pause menu and controls" width="500"> -->
+
+#### Juice
+
+We added visual and audio feedback to make player actions easier to read and more satisfying. Some of these effects were introduced in earlier checkpoints and now work together throughout the tutorial and main level.
+
+* Sprinting combines movement animations, a particle trail, motion blur, and grunt sounds to reinforce the feeling of increased speed.
+* Turret shots have muzzle flashes and firing sounds, while lasers use emissive glow, sparks, and buzzing to communicate danger.
+* Death has a particle effect and a sound, giving immediate feedback when the player hits an obstacle or projectile.
+* Puzzle answers receive colored success, failure, or invalid-input messages so the player can immediately understand the result.
+* Music crossfades into the boss-fight track when entering the central room, reinforcing the transition to the final challenge.
+* The ending combines camera movement, an expanding killswitch, a slow-motion explosion, and music to emphasize the player's victory.
+
+> **Screenshot to add:** Sprint trails and motion blur, turret muzzle flashes, or the final explosion to demonstrate the game's juice.
+<!-- Add an image here: <img src="./Screenshots/part4_juice.png" alt="Visual feedback from sprinting, turret fire, or the final explosion" width="500"> -->
+
+**Web Build Testing Still in Progress**
+
+The WebGL build still needs performance and compatibility testing. Main-level generation can take a long time in the browser, and narration has reported mid-sentence audio pops that do not occur in the Editor. Lighting changes and an explicit URP material for generated ladders have been added for web-build testing, but these should not be treated as verified browser fixes yet. These items remain part of the final submission polish rather than completed optimizations.
 
 Below are some videos showcasing the gameplay:
 
@@ -303,16 +366,28 @@ Boss fight: https://pixabay.com/music/upbeat-boss-fight-one-400508/
 
 ## Instructions for Testing the Project
 
-- Open the Unity project and load the scene `TestLevel`.
-- To test the "Tutorial" level, make sure "Use Alternate Spawn" is unchecked under the GameManager Object. Check the box to spawn at the procedurally generated level.
+- Open the Unity project and load the scene `OpeningScene`.
 - Press the Play button in the Unity Editor to start the game.
-- Use **WASD** to move the player and **Space** to jump.
-- Press E when prompted near a ladder to engage in climbing mode. Press E again to disengage.
-- Hold **Left Shift** to sprint. The green bar represents sprint stamina; stop sprinting for 1 second to  regenerate.
-- Press M to open the pause menu 
-- Avoid laser beams and enemy turrets.
-- Approach the puzzle terminal and press E when prompted to activate a puzzle.
-- Enter your answer into the text field and submit it using `[submission control]`.
-- An incorrect answer activates stronger turret behavior, while a correct answer deactivates the turrets and removes existing projectiles.
-- Touching a laser or getting hit by a turret projectile kills the player and causes a respawn.
+- Use **Space** to advance the opening monologue, then choose **Tutorial** or **Play** from the main menu. Wait for the loading screen to finish before playing.
+- For a shorter Editor test, open `TutorialLevel` or `MainLevel` directly. Scene selection no longer uses the old "Use Alternate Spawn" checkbox.
+- In the tutorial, press and release any key to dismiss the startup instructions. Try the three practice stands near spawn before attempting the obstacle course.
+
+| Control | Action |
+| --- | --- |
+| WASD | Move |
+| Mouse | Look around |
+| Space | Jump during gameplay; advance text during monologues |
+| Hold Left Shift | Sprint; the green bar shows remaining stamina |
+| E | Interact with a puzzle stand, or engage/disengage a ladder |
+| W / S on a ladder | Climb up / down |
+| Hold Q | Highlight entrances to the central room |
+| Esc / M | Open or close the pause menu |
+| Enter in the answer field | Submit a comma-separated list of vertex numbers |
+
+- In the main level, solve room puzzles to open doors and disable turrets, then use the highlighted entrances to reach the central parkour route. Lasers remain hazardous after a room is cleared.
+- Check that an incorrect answer activates super mode only for that room, and that dying removes super mode without resetting previously cleared rooms. Respawning should refill sprint stamina.
+- After losing all three lives, use **Restart** on Game Over. Also test **Restart** from the pause menu; both should show the loading screen and reset the level.
+- In the tutorial, verify that practice answers do not affect the obstacle-room turrets. Completing the non-practice puzzle should return the player to spawn and allow another attempt.
+- Reach the killswitch to test the final cutscene, closing monologue, and ending buttons.
+- For a web build, keep `OpeningScene` as the first enabled scene in Build Settings. `PuzzleScene` can remain unchecked because puzzle UI is instantiated from a prefab inside the current level.
 

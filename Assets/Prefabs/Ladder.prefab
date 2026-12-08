@@ -49,6 +49,6 @@ MonoBehaviour:
   rungSpacing: 0.3
   railRadius: 0.05
   rungRadius: 0.035
-  ladderMaterial: {fileID: 0}
+  ladderMaterial: {fileID: 2100000, guid: 459aeb8bf6354a4c9a8a8ebd273a61b3, type: 2}
   triggerDepth: 0.5
   rotationY: 0
