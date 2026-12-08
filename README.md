@@ -280,11 +280,8 @@ Part 4 builds on the previous checkpoint's movement, sound, UI, and puzzle syste
 * Additional ladders connect adjacent areas with large height differences around the central room. A ladder also connects the approach to the spiral platform route.
 * Gameplay objects in distant rooms are disabled until the player approaches. Cleared doors and disabled turrets retain their state when rooms are reactivated.
 
-> **Screenshot to add:** A generated room showing turrets, laser obstacles, a puzzle stand, and connecting doorways.
-<!-- Add an image here: <img src="./Screenshots/part4_generated_room.png" alt="Generated room with turrets, lasers, and a puzzle stand" width="500"> -->
-
-> **Screenshot to add:** An overview of the central spiral, long laser beams, and ladders between different elevations.
-<!-- Add an image here: <img src="./Screenshots/part4_central_parkour.png" alt="Procedural central-room parkour route leading to the killswitch" width="500"> -->
+<img src="./Screenshots/ExampleLevel.png" alt="Generated room with turrets, lasers, a puzzle stand, ramps, and ladders" width="500">
+<img src="./Screenshots/FinalLevel.png" alt="Central-room spiral platforms and laser beams leading toward the killswitch" width="500">
 
 **Closed Game Loop**
 
@@ -295,14 +292,12 @@ Part 4 builds on the previous checkpoint's movement, sound, UI, and puzzle syste
 * In the main level, death returns the player to the starting room if lives remain. Open doors and disabled turrets stay cleared, while sprint stamina refills completely. Losing all three lives displays Game Over; Restart reloads the level and resets progress.
 * Reaching and touching the killswitch triggers the final cutscene. The camera moves around the central room while the killswitch expands and the explosion plays in slow motion. A closing monologue follows, with options to play again or quit. Playing again returns to the opening sequence.
 
-> **Screenshot to add:** The opening monologue and main menu showing the Tutorial and Play choices.
-<!-- Add images here: <img src="./Screenshots/part4_opening.png" alt="Opening monologue introducing the story" width="500"> <img src="./Screenshots/part4_main_menu.png" alt="Main menu with Tutorial and Play buttons" width="500"> -->
+<img src="./Screenshots/OpeningMonologue.png" alt="Opening monologue introducing Chi Poh-Le and the story" width="500">
+<img src="./Screenshots/MainMenu.png" alt="Main menu with Tutorial, Play, and Quit buttons" width="500">
 
-> **Screenshot to add:** The three practice puzzle stands near the tutorial spawn.
-<!-- Add an image here: <img src="./Screenshots/part4_practice_puzzles.png" alt="Tutorial practice stands for the three graph puzzle types" width="500"> -->
+<img src="./Screenshots/PracticePuzzle.png" alt="Tutorial practice stands labeled Minimum Vertex Cover, Hamiltonian Path, and Maximum Clique" width="500">
+<img src="./Screenshots/Nuke.png" alt="Final cutscene with data center blowing up" width="500">
 
-> **Screenshot to add:** The final explosion cutscene or the closing monologue.
-<!-- Add an image here: <img src="./Screenshots/part4_ending.png" alt="Killswitch explosion during the final cutscene" width="500"> -->
 
 **General Gameplay Changes**
 
@@ -313,23 +308,17 @@ Part 4 builds on the previous checkpoint's movement, sound, UI, and puzzle syste
 * Death turns off super mode for all turrets, including those in distant inactive rooms. Turrets already disabled by completed puzzles remain disabled.
 * After a puzzle closes, the player must leave its activation area before it can be triggered again. Completed main-level puzzles remain solved, while tutorial puzzles can be repeated.
 
-> **Screenshot to add:** The red entrance highlights while holding Q.
-<!-- Add an image here: <img src="./Screenshots/part4_entrance_highlights.png" alt="Central-room entrances highlighted through walls" width="500"> -->
+<img src="./Screenshots/HoldQ.png" alt="Red central-room entrance highlights visible through walls while holding Q" width="500">
 
-> **Screenshot to add:** Puzzle answer feedback and the Game Over screen with its Restart button.
-<!-- Add images here: <img src="./Screenshots/part4_puzzle_feedback.png" alt="Visual feedback after submitting a puzzle answer" width="500"> <img src="./Screenshots/part4_game_over.png" alt="Game Over screen after losing all three lives" width="500"> -->
 
 **Audio, UI, and Loading**
 
-* The opening monologue uses eight narration clips across seven text screens, with clips seven and eight playing consecutively on the final screen. Background music is lowered while narration plays.
+* The opening monologue uses eight narration clips across seven text screens, with clips seven and eight playing consecutively on the final screen. Background music is lowered while narration plays. An AI model (linked below) was used to generate text-to-speech according to an audio sample.
 * `InThisTown.wav` plays in the opening scene and main menu. Regular main-level gameplay uses `Atmos 5.wav`; entering the central room crossfades to `bossfight.mp3`, and leaving or respawning fades back to the regular track.
 * Audio is organized through the Music, SFX, Huss, and Voice mixer groups. Turret firing now uses SFX at a lower volume. Laser buzzing is limited to the eight nearest audible sources so generated lasers do not exhaust the available audio channels.
 * A black loading screen appears when selecting a level or restarting from the pause or Game Over menus. It stays visible through level loading and procedural generation; it provides feedback without removing the cost of generation.
 * Gameplay UI uses the monologue's font, with smaller text retained in the pause menu. Startup instructions draw above the player portrait and hearts, and the sprint bar hides while a puzzle is open.
 * Project scripts now have file headers identifying the team and each script's purpose.
-
-> **Screenshot to add:** The black loading screen and the updated pause/controls menu.
-<!-- Add images here: <img src="./Screenshots/part4_loading.png" alt="Loading screen displayed while the level is generated" width="500"> <img src="./Screenshots/part4_pause_menu.png" alt="Updated pause menu and controls" width="500"> -->
 
 #### Juice
 
@@ -342,29 +331,25 @@ We added visual and audio feedback to make player actions easier to read and mor
 * Music crossfades into the boss-fight track when entering the central room, reinforcing the transition to the final challenge.
 * The ending combines camera movement, an expanding killswitch, a slow-motion explosion, and music to emphasize the player's victory.
 
-> **Screenshot to add:** Sprint trails and motion blur, turret muzzle flashes, or the final explosion to demonstrate the game's juice.
-<!-- Add an image here: <img src="./Screenshots/part4_juice.png" alt="Visual feedback from sprinting, turret fire, or the final explosion" width="500"> -->
-
 
 Below are some videos showcasing the gameplay:
 
-General gameplay (solving puzzles, dodging lasers / turrets, toggling xray vision, entering central room): https://drive.google.com/file/d/1MPk89CHmu0wJuxXZwoBxHD0TI9A17Y2C/view?usp=sharing
-Final cutscene after pulling killswitch: https://drive.google.com/file/d/1GGrOQfC_2FFfmlVRe7CJWfYS53W18b8h/view?usp=sharing
+* General gameplay (solving puzzles, dodging lasers / turrets, toggling xray vision, entering central room): https://drive.google.com/file/d/1MPk89CHmu0wJuxXZwoBxHD0TI9A17Y2C/view?usp=sharing
+* Final cutscene after pulling killswitch: https://drive.google.com/file/d/1GGrOQfC_2FFfmlVRe7CJWfYS53W18b8h/view?usp=sharing
 
 **Assets used**
-Final explosion effect: https://assetstore.unity.com/packages/p/war-fx-5669
-In this town: youtube.com/watch?v=Ja7Ffpio8ng
-Voiceover: 
+Audio:
+* In this town: https://www.youtube.com/watch?v=Ja7Ffpio8ng
 * Voice Sample: https://www.youtube.com/watch?v=vQjmCpPSNyM
 * Background Remover: https://uvrvocalremover.com/
 * Text to speech generator: https://www.youtube.com/watch?v=vQjmCpPSNyM
-
-Boss fight: https://pixabay.com/music/upbeat-boss-fight-one-400508/
-
-Puzzle feedback sounds:
-
+* Boss fight: https://pixabay.com/music/upbeat-boss-fight-one-400508/
 * Success (`success.mp3`): [Pixabay - Success](https://pixabay.com/sound-effects/film-special-effects-success-340660/)
 * Failure (`failure.mp3`): [Pixabay - failure sound effects search](https://pixabay.com/sound-effects/search/failure/)
+
+Effects
+* Final explosion effect: https://assetstore.unity.com/packages/p/war-fx-5669
+
 
 ## Instructions for Testing the Project
 
