@@ -31,7 +31,6 @@ public class BSPGenerator : MonoBehaviour {
     [Min(0.01f)] public float minDepth = 10f;
 
     [Header("Region Activation (Optimization)")]
-    public float activationDist2 = 100f;
     public float updateInterval = 0.5f;
     private float timer;
     private Region curRegion;
@@ -42,8 +41,9 @@ public class BSPGenerator : MonoBehaviour {
     [Header("Walls and Openings")]
     [Min(0.01f)] public float wallThickness = 0.2f;
     public Vector2 openingSize = new Vector2(2f, 2f);
-    public float probCenterOpening = 0.5f;
     public int placeGranularity = 10;
+
+    public float probCenterOpening = 0.5f;
     public float maxYOffsetCentralOpening = 500f;
 
     [Header("Ramps / Ladders")]
@@ -220,9 +220,31 @@ public class BSPGenerator : MonoBehaviour {
     private Vector3 outerMin, outerMax, innerMin, innerMax;
 
     private void Awake() {
+        SetDifficulty();
+
         // Direct Play mode still builds before GameManager.Start reads the spawn.
         // The opening loader instead builds while this scene is inactive.
         if (!GameplayPreloader.IsPreloading(gameObject.scene)) Generate();
+    }
+
+    public void SetDifficulty() {
+        // Sets different generation parameters based on difficulty
+        switch (GameSettings.Difficulty) {
+            case Difficulty.Easy:
+                maxYOffsetCentralOpening = 500f;
+                probCenterOpening = 0.5f;
+                break;
+
+            case Difficulty.Normal:
+                maxYOffsetCentralOpening = 250f;
+                probCenterOpening = 0.4f;
+                break;
+
+            case Difficulty.Hard:
+                maxYOffsetCentralOpening = 0f;
+                probCenterOpening = 0.3f;
+                break;
+        }
     }
 
     public void Generate() {

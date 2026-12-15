@@ -41,11 +41,18 @@ public class GraphUI : MonoBehaviour {
     [SerializeField] private RectTransform edgeContainer;
     [SerializeField] private RectTransform vertexContainer;
 
+    [Header("Puzzle Timer")]
+    [SerializeField, Min(1f)] private float puzzleTimeSeconds = 10f;
+    [SerializeField] private TMP_Text countdownText;
+
+    private float timeRemaining;
+    private bool timerRunning;
+
     [Header("Answer Input")]
     [SerializeField] private TMP_InputField answerBox;
 
     [Header("Answer Feedback")]
-    [Min(0.25f)] [SerializeField] private float resultDisplaySeconds = 2f;
+    [Min(0.25f)] [SerializeField] private float resultDisplaySeconds = 1f;
     [SerializeField] private AudioClip successSound;
     [SerializeField] private AudioClip failureSound;
     [SerializeField] private AudioMixerGroup feedbackMixerGroup;
@@ -72,23 +79,47 @@ public class GraphUI : MonoBehaviour {
     // this puzzle.
     private PuzzleActivator activator;
 
-    void Start() {
+    public void SetDifficulty() {
+        // Puzzle is larger on higher difficulty settings
+        switch (GameSettings.Difficulty) {
+            case Difficulty.Easy:
+                numNodes = 5;
+                edgeDensity = 0.6f;
+                break;
+
+            case Difficulty.Normal:
+                numNodes = 6;
+                edgeDensity = 0.6f;
+                break;
+
+            case Difficulty.Hard:
+                numNodes = 7;
+                edgeDensity = 0.6f;
+                break;
+        }
+    }
+
+    public void Initialize(PuzzleActivator puzzleActivator, PuzzleType? fixedPuzzleType = null) {
+        activator = puzzleActivator;
+        requestedPuzzleType = fixedPuzzleType;
+
         // Register function to be called when answer is submitted
         answerBox.onSubmit.AddListener(CheckAnswer);
 
         vertices = new List<GameObject>();
         edges = new List<GameObject>();
 
+        SetDifficulty();
+
         System.Random rng = new System.Random();
         puzzleType = requestedPuzzleType ?? (PuzzleType)rng.Next(questions.Length);
         questionText.text = questions[(int)puzzleType];
         graph = new Graph(numNodes, edgeDensity, puzzleType == PuzzleType.HamiltonianPath);
         DrawGraph();
-    }
 
-    public void Initialize(PuzzleActivator puzzleActivator, PuzzleType? fixedPuzzleType = null) {
-        activator = puzzleActivator;
-        requestedPuzzleType = fixedPuzzleType;
+        timeRemaining = puzzleTimeSeconds;
+        timerRunning = true;
+        UpdateCountdownDisplay();
     }
 
     private void DrawGraph() {
@@ -205,6 +236,8 @@ public class GraphUI : MonoBehaviour {
         answerBox.interactable = false;
         PlayResultSound(result);
         if (feedbackPanel == null) CreateFeedbackPanel();
+        if (result == AnswerResult.Success) 
+            timerRunning = false;
 
         string title = result == AnswerResult.Success ? "Puzzle solved!"
             : result == AnswerResult.Failure ? "Incorrect answer" : "Check your answer";
@@ -272,6 +305,30 @@ public class GraphUI : MonoBehaviour {
         feedbackText.fontSizeMax = 36f;
         feedbackText.alignment = TextAlignmentOptions.Center;
         feedbackText.raycastTarget = false;
+    }
+
+    private void Update() {
+        if (!timerRunning || showingFeedback)
+            return;
+
+        timeRemaining -= Time.unscaledDeltaTime;
+        if (timeRemaining <= 0f) {
+            timeRemaining = 0f;
+            timerRunning = false;
+            UpdateCountdownDisplay();
+
+            StartCoroutine(ShowFeedback(AnswerResult.Failure, "You ran out of time."));
+            return;
+        }
+        UpdateCountdownDisplay();
+    }
+
+    private void UpdateCountdownDisplay() {
+        if (countdownText == null)
+            return;
+
+        int seconds = Mathf.CeilToInt(timeRemaining);
+        countdownText.text = $"Time: {seconds}s";
     }
 
     private void OnDestroy() {
