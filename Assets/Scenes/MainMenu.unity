@@ -2332,12 +2332,12 @@ PrefabInstance:
     - target: {fileID: 4324369501805610832, guid: 5d6c0b993048859116f45d8156172cf6,
         type: 3}
       propertyPath: m_fontSize
-      value: 26
+      value: 22
       objectReference: {fileID: 0}
     - target: {fileID: 4324369501805610832, guid: 5d6c0b993048859116f45d8156172cf6,
         type: 3}
       propertyPath: m_fontSizeBase
-      value: 26
+      value: 22
       objectReference: {fileID: 0}
     - target: {fileID: 5185271722402216729, guid: 5d6c0b993048859116f45d8156172cf6,
         type: 3}
