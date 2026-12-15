@@ -42,7 +42,7 @@ public class GraphUI : MonoBehaviour {
     [SerializeField] private RectTransform vertexContainer;
 
     [Header("Puzzle Timer")]
-    [SerializeField, Min(1f)] private float puzzleTimeSeconds = 10f;
+    [SerializeField, Min(1f)] private float puzzleTimeSeconds = 15f;
     [SerializeField] private TMP_Text countdownText;
 
     private float timeRemaining;
@@ -85,16 +85,25 @@ public class GraphUI : MonoBehaviour {
             case Difficulty.Easy:
                 numNodes = 5;
                 edgeDensity = 0.6f;
+                puzzleTimeSeconds = 15f;
                 break;
 
             case Difficulty.Normal:
                 numNodes = 6;
-                edgeDensity = 0.6f;
+                edgeDensity = 0.5f;
+                puzzleTimeSeconds = 20f;
                 break;
 
             case Difficulty.Hard:
                 numNodes = 7;
+                edgeDensity = 0.5f;
+                puzzleTimeSeconds = 20f;
+                break;
+
+            case Difficulty.AI:
+                numNodes = 10;
                 edgeDensity = 0.6f;
+                puzzleTimeSeconds = 25f;
                 break;
         }
     }

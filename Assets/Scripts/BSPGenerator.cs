@@ -58,6 +58,7 @@ public class BSPGenerator : MonoBehaviour {
     public float laserHeight = 1f; // Height of oscilatting laser off ground
     public float maxLaserHeight = 4f;
     public int stillLasersPerAxis = 2;
+    public int movingLasersPerAxis = 1;
 
     public int centralLasers = 50;
     public float centralLaserRadius = 0.5f;
@@ -72,10 +73,12 @@ public class BSPGenerator : MonoBehaviour {
     [Header("Obstacles")]
     public float turretLen = 2f;
     public float standLen = 2f;
+    public int numTurrets = 3;
 
     [Header("Randomness")]
     [Tooltip("Seeds both random generators so the same settings reproduce the room layout.")]
     public int seed = 42;
+    public bool fixedSeed = false;
 
     [Header("Background Loading")]
     [Tooltip("Approximate milliseconds of generation work per frame during the opening.")]
@@ -220,29 +223,53 @@ public class BSPGenerator : MonoBehaviour {
     private Vector3 outerMin, outerMax, innerMin, innerMax;
 
     private void Awake() {
-        SetDifficulty();
+        SetSettings();
 
         // Direct Play mode still builds before GameManager.Start reads the spawn.
         // The opening loader instead builds while this scene is inactive.
         if (!GameplayPreloader.IsPreloading(gameObject.scene)) Generate();
     }
 
-    public void SetDifficulty() {
-        // Sets different generation parameters based on difficulty
+    public void SetSettings() {
+        // Fixed vs set seed
+        if (GameSettings.UseFixedSeed) {
+            fixedSeed = true;
+            seed = GameSettings.Seed;
+        } else {
+            fixedSeed = false;
+        }
+
+        // Sets different generation parameters based on difficulty settings
         switch (GameSettings.Difficulty) {
             case Difficulty.Easy:
                 maxYOffsetCentralOpening = 500f;
                 probCenterOpening = 0.5f;
+                stillLasersPerAxis = 2;
+                movingLasersPerAxis = 1;
+                numTurrets = 3;
                 break;
 
             case Difficulty.Normal:
-                maxYOffsetCentralOpening = 250f;
-                probCenterOpening = 0.4f;
+                maxYOffsetCentralOpening = 500f;
+                probCenterOpening = 0.25f;
+                stillLasersPerAxis = 3;
+                movingLasersPerAxis = 2;
+                numTurrets = 4;
                 break;
 
             case Difficulty.Hard:
                 maxYOffsetCentralOpening = 0f;
-                probCenterOpening = 0.3f;
+                probCenterOpening = 0.25f;
+                stillLasersPerAxis = 3;
+                movingLasersPerAxis = 2;
+                numTurrets = 6;
+                break;
+            case Difficulty.AI:
+                maxYOffsetCentralOpening = 0f;
+                probCenterOpening = 0f;
+                stillLasersPerAxis = 4;
+                movingLasersPerAxis = 3;
+                numTurrets = 8;
                 break;
         }
     }
@@ -259,8 +286,14 @@ public class BSPGenerator : MonoBehaviour {
 
     public IEnumerator GenerateOverFrames() {
         if (IsGenerated) yield break;
-        UnityEngine.Random.InitState(seed);
-        layoutRandom = new System.Random(seed);
+
+        if (fixedSeed) {
+            UnityEngine.Random.InitState(seed);
+            layoutRandom = new System.Random(seed);
+        } else {
+            layoutRandom = new System.Random();
+        }
+
         // Use BSP to generate irregularly shaped rectangular rooms
         yield return SplitOverFrames(new Region(boundsMin, boundsMax, wallThickness));
         yield return CreateFacesOverFrames();
@@ -619,7 +652,13 @@ public class BSPGenerator : MonoBehaviour {
             if (face.Axis == 1 && face.PlaneCoordinate < face.Region.Center[1]) {
                 return;
             }
-            if (UnityEngine.Random.value < probCenterOpening) {
+
+            // Exposed faces have a chance of generating a door to central room.
+            // The central door on the bottom face is an exception and always has a door.
+            Vector3 centerDown = (boundsMin + boundsMax) / 2;
+            centerDown[1] = face.Region.Center[1];
+            bool bottomCenter = (face.Axis == 1 && face.PlaneCoordinate > face.Region.Center[1] && InRegion(face.Region, centerDown));
+            if (UnityEngine.Random.value < probCenterOpening || bottomCenter) {
                 GetFaceAxes(face.Axis, out int u, out int v);
                 Region region = face.Region;
 
@@ -921,47 +960,50 @@ public class BSPGenerator : MonoBehaviour {
                 Face minFace = region.MinFaces[axis];
                 Face maxFace = region.MaxFaces[axis];
 
-                List<(float, float)> locs = new List<(float, float)>();
-                GetFaceInterior(minFace, out float uMin, out float uMax, out float vMin, out float vMax);
-                // Place laser so that it can't oscilate out of the room
-                // For non-vertical lasers, generate them close to the floor so they can hit the player
-                if (axis == 0) {
-                    GenPlacementLocs(uMin + laserHeight, uMin + laserHeight, vMin + oscillateLen, vMax - oscillateLen, locs);
-                } else if (axis == 1) {
-                    GenPlacementLocs(uMin + oscillateLen, uMax - oscillateLen, vMin + oscillateLen, vMax - oscillateLen, locs);
-                } else {
-                    GenPlacementLocs(uMin + oscillateLen, uMax - oscillateLen, vMin + laserHeight, vMin + laserHeight, locs);
+                for (int i = 0; i < movingLasersPerAxis; i++) {
+                    List<(float, float)> locs = new List<(float, float)>();
+                    GetFaceInterior(minFace, out float uMin, out float uMax, out float vMin, out float vMax);
+                    // Place laser so that it can't oscilate out of the room
+                    // For non-vertical lasers, generate them close to the floor so they can hit the player
+                    if (axis == 0) {
+                        GenPlacementLocs(uMin + laserHeight, uMin + laserHeight, vMin + oscillateLen, vMax - oscillateLen, locs);
+                    } else if (axis == 1) {
+                        GenPlacementLocs(uMin + oscillateLen, uMax - oscillateLen, vMin + oscillateLen, vMax - oscillateLen, locs);
+                    } else {
+                        GenPlacementLocs(uMin + oscillateLen, uMax - oscillateLen, vMin + laserHeight, vMin + laserHeight, locs);
+                    }
+                    ShuffleLocs(locs);
+
+                    if (!PlaceObjGivenLocs(locs, minFace, laserRadius, laserRadius, out Vector2 placement, maxFace)) {
+                        Debug.Log("No space for laser to generate");
+                        continue;
+                    }
+                    Vector3 center = FaceCoordsTo3D(axis, u, v, region.Center[axis], placement.x, placement.y);
+                    Vector3 laserAxis = Vector3.zero;
+                    laserAxis[axis] = 1f;
+
+                    Vector3 movementDirection;
+                    if (axis == 1) {
+                        // Vertical lasers get a randomized direction perpendicular to their axis.
+                        movementDirection = Vector3.zero;
+                    } else {
+                        // Movement direction is parallel to ground, perpendicular to laser
+                        movementDirection = Vector3.zero;
+                        movementDirection[axis == 0 ? 2 : 0] = 1f;
+                    }
+
+                    GameObject laserObj = Instantiate(laserPrefab);
+                    laserObj.transform.SetParent(generatedRoot, false);
+
+                    Laser laser = laserObj.GetComponent<Laser>();
+                    laser.timeOffset = UnityEngine.Random.Range(0f, laser.cycleDuration);
+                    laser.InitializeLocal(center, laserAxis, region.MaxInt[axis] - region.MinInt[axis], movementDirection, oscillateLen, laserRadius);
+
+                    if (axis == 1) {
+                        laser.GenRandomDir();
+                    }
+                    region.Objs.Add(laserObj);
                 }
-                ShuffleLocs(locs);
-
-                if (!PlaceObjGivenLocs(locs, minFace, laserRadius, laserRadius, out Vector2 placement, maxFace)) {
-                    Debug.Log("No space for laser to generate");
-                    continue;
-                }
-                Vector3 center = FaceCoordsTo3D(axis, u, v, region.Center[axis], placement.x, placement.y);
-                Vector3 laserAxis = Vector3.zero;
-                laserAxis[axis] = 1f;
-
-                Vector3 movementDirection;
-                if (axis == 1) {
-                    // Vertical lasers get a randomized direction perpendicular to their axis.
-                    movementDirection = Vector3.zero;
-                } else {
-                    // Movement direction is parallel to ground, perpendicular to laser
-                    movementDirection = Vector3.zero;
-                    movementDirection[axis == 0 ? 2 : 0] = 1f;
-                }
-
-                GameObject laserObj = Instantiate(laserPrefab);
-                laserObj.transform.SetParent(generatedRoot, false);
-
-                Laser laser = laserObj.GetComponent<Laser>();
-                laser.InitializeLocal(center, laserAxis, region.MaxInt[axis] - region.MinInt[axis], movementDirection, oscillateLen, laserRadius);
-
-                if (axis == 1) {
-                    laser.GenRandomDir();
-                }
-                region.Objs.Add(laserObj);
             }
         } else {
             // For stationary lasers, we allow non-axis aligned lasers.
@@ -1029,7 +1071,7 @@ public class BSPGenerator : MonoBehaviour {
         // Don't generate obstacles in spawn room to prevent spawn killing
         if (region != spawnRoom) {
             // Generate turrets
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < numTurrets; i++) {
                 PlaceObjOnFace(floor, turretLen, turretLen, out placement);
                 center = new Vector3(placement.x, floorY, placement.y);
                 GameObject turret = Instantiate(turretPrefab);
