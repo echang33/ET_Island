@@ -42,6 +42,7 @@ public class BSPGenerator : MonoBehaviour {
     [Min(0.01f)] public float wallThickness = 0.2f;
     public Vector2 openingSize = new Vector2(2f, 2f);
     public int placeGranularity = 10;
+    public LayerMask wallLayerMask;
 
     public float probCenterOpening = 0.5f;
     public float maxYOffsetCentralOpening = 500f;
@@ -213,6 +214,7 @@ public class BSPGenerator : MonoBehaviour {
 
     const float epsilon = 0.001f;
     private List<Region> leafRegions = new List<Region>();
+    private List<Region> ceilExposedRegions = new List<Region>();
     private readonly List<Region> centralRegions = new List<Region>();
     private System.Random layoutRandom;
     private Transform generatedRoot;
@@ -231,7 +233,7 @@ public class BSPGenerator : MonoBehaviour {
     }
 
     public void SetSettings() {
-        // Fixed vs set seed
+        // Fixed vs random seed
         if (GameSettings.UseFixedSeed) {
             fixedSeed = true;
             seed = GameSettings.Seed;
@@ -1169,6 +1171,7 @@ public class BSPGenerator : MonoBehaviour {
 
         wall.GetComponent<Collider>().material = wallPhysicMaterial;
         wall.GetComponent<Renderer>().sharedMaterial = mat;
+        wall.layer = LayerMask.NameToLayer("GeneratedWalls");
         return wall;
     }
 
@@ -1208,79 +1211,76 @@ public class BSPGenerator : MonoBehaviour {
         center[1] -= 5f;
         GenerateCentralPlatforms(center, platformHeightDifference, platformSize, platformGap, platformMaterial);
 
+        // Fill list of ceiling exposed regions (this is used in the HitExposedCeiling() check as well)
+        foreach (Region region in leafRegions) {
+            if (region.MaxFaces[1].Exposed) {
+                ceilExposedRegions.Add(region);
+            }
+        }
+
         // Generate ladders between exposed ceilings of adjacent rooms
-        for (int i = 0; i < leafRegions.Count; i++) {
-            Region reg1 = leafRegions[i];
-            if (ShouldYieldGeneration(batchStart)) {
-                yield return null;
-                batchStart = Time.realtimeSinceStartupAsDouble;
-            }
-            if (reg1.MaxFaces[1].Exposed) {
-                for (int j = i + 1; j < leafRegions.Count; j++) {
-                    Region reg2 = leafRegions[j];
-                    if (reg2.MaxFaces[1].Exposed) {
-                        GenerateHeightDifferenceLadder(reg1, reg2);
-                    }
-                }
-            }
+        foreach (Region reg in ceilExposedRegions) {
+            GenerateHeightDifferenceLadder(reg);
         }
     }
 
-    // Region a and b are assumed to both be regions with their ceiling face exposed to the central cavity.
-    // Generates a ladder on the ceiling of the lower region to the taller region.
-    private bool GenerateHeightDifferenceLadder(Region a, Region b, float wallOffset = 0.5f) {
-        int axis = -1;
-        float plane = 0f;
+    // For one exposed ceiling, raycast down beyond each of its four sides.
+    // If a ray hits another exposed ceiling sufficiently lower, generate a ladder.
+    private void GenerateHeightDifferenceLadder(Region region, float sideOffset = 0.5f) {
+        float xMid = (region.MinInt.x + region.MaxInt.x) * 0.5f;
+        float zMid = (region.MinInt.z + region.MaxInt.z) * 0.5f;
 
-        // Find a shared X- or Z-normal face.
-        if (Mathf.Abs(a.Max.x - b.Min.x) <= epsilon || Mathf.Abs(b.Max.x - a.Min.x) <= epsilon) {
-            axis = 0;
-            plane = Mathf.Abs(a.Max.x - b.Min.x) <= epsilon ? a.Max.x : b.Max.x;
-        } else if (Mathf.Abs(a.Max.z - b.Min.z) <= epsilon || Mathf.Abs(b.Max.z - a.Min.z) <= epsilon) {
-            axis = 2;
-            plane = Mathf.Abs(a.Max.z - b.Min.z) <= epsilon ? a.Max.z : b.Max.z;
-        } else {
-            return false;
+        // Sample just outside the room's four horizontal sides.
+        Vector3[] sidePoints = {
+            new Vector3(region.MinInt.x - sideOffset, region.Max.y, zMid),
+            new Vector3(region.MaxInt.x + sideOffset, region.Max.y, zMid),
+            new Vector3(xMid, region.Max.y, region.MinInt.z - sideOffset),
+            new Vector3(xMid, region.Max.y, region.MaxInt.z + sideOffset)
+        };
+
+        for (int i = 0; i < sidePoints.Length; i++) {
+            Vector3 localOrigin = sidePoints[i];
+            localOrigin.y += ladderExtraHeight;
+
+            Vector3 worldOrigin = generatedRoot.TransformPoint(localOrigin);
+
+            if (!Physics.Raycast(worldOrigin, Vector3.down, out RaycastHit hit, 200f, wallLayerMask, QueryTriggerInteraction.Ignore))
+                continue;
+
+            Vector3 hitLocal = generatedRoot.InverseTransformPoint(hit.point);
+            if (!HitExposedCeiling(hitLocal, region))
+                continue;
+
+            float heightDifference = region.Max.y - hitLocal.y;
+            if (heightDifference < minLadderHeight || heightDifference > 100f)
+                continue;
+
+            Vector3 ladderPosition = hitLocal;
+
+            GameObject ladderObj = new GameObject("CeilingLadder");
+            Ladder ladder = ladderObj.AddComponent<Ladder>();
+            ladder.transform.SetParent(generatedRoot, false);
+            ladder.transform.localPosition = ladderPosition;
+            ladder.height = heightDifference + ladderExtraHeight;
+
+            // Ladder width runs along local X. Rotate it for casts from X sides.
+            ladder.rotationY = i < 2 ? 90f : 0f;
+            ladder.GenerateLadder();
         }
+    }
 
-        Region lower = a.Max.y <= b.Max.y ? a : b;
-        Region upper = lower == a ? b : a;
-        float heightDifference = upper.Max.y - lower.Max.y;
-        if (heightDifference < minLadderHeight || heightDifference > 100f) {
-            return false;
+    private bool HitExposedCeiling(Vector3 localHit, Region sourceRegion) {
+        foreach (Region candidate in ceilExposedRegions) {
+            if (candidate == sourceRegion || !candidate.MaxFaces[1].Exposed)
+                continue;
+
+            Vector3 moveHit = localHit;
+            moveHit.y = candidate.Center.y;
+            if (InRegion(candidate, moveHit) && Mathf.Abs(localHit.y - candidate.Max.y) <= epsilon) {
+                return true;
+            }
         }
-
-        // Find the horizontal overlap along the shared face.
-        int horizontalAxis = axis == 0 ? 2 : 0;
-        float overlapMin = Mathf.Max(lower.MinInt[horizontalAxis], upper.MinInt[horizontalAxis]);
-        float overlapMax = Mathf.Min(lower.MaxInt[horizontalAxis], upper.MaxInt[horizontalAxis]);
-        if (overlapMax <= overlapMin) {
-            return false;
-        }
-
-        float horizontalPosition = (overlapMin + overlapMax) * 0.5f;
-        Vector3 position = Vector3.zero;
-        position[horizontalAxis] = horizontalPosition;
-        position.y = lower.Max.y;
-
-        // Offset the ladder from the shared wall into the lower room.
-        if (axis == 0) {
-            position.x = Mathf.Abs(lower.Max.x - plane) <= epsilon ? plane - wallOffset : plane + wallOffset;
-        } else {
-            position.z = Mathf.Abs(lower.Max.z - plane) <= epsilon ? plane - wallOffset : plane + wallOffset;
-        }
-
-        GameObject ladderObj = new GameObject("CeilingLadder");
-        Ladder ladder = ladderObj.AddComponent<Ladder>();
-        ladder.transform.SetParent(generatedRoot, false);
-        ladder.transform.localPosition = position;
-        ladder.height = heightDifference + ladderExtraHeight;
-
-        // The ladder's width runs along local X. Rotate it so its width follows
-        // the horizontal direction of the shared face.
-        ladder.rotationY = axis == 0 ? 90f : 0f;
-        ladder.GenerateLadder();
-        return true;
+        return false;
     }
 
     private void GenerateCentralPlatforms(Vector3 center, float heightDifference, Vector3 platformSize, float horizontalGap, Material material) {
@@ -1343,7 +1343,7 @@ public class BSPGenerator : MonoBehaviour {
 
         // Raycast in world space, from above the platform, down to the first collider.
         Vector3 rayOrigin = generatedRoot.TransformPoint(ladderPosition);
-        if (!Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, Mathf.Infinity)) {
+        if (!Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, Mathf.Infinity, wallLayerMask, QueryTriggerInteraction.Ignore)) {
             Debug.LogWarning("Could not find a surface below the last spiral platform for the ladder.");
             return;
         }

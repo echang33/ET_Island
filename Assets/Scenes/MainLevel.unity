@@ -567,7 +567,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   CollideAgainst:
     serializedVersion: 2
-    m_Bits: 1
+    m_Bits: 1025
   IgnoreTag: 
   TransparentLayers:
     serializedVersion: 2
@@ -681,7 +681,8 @@ MonoBehaviour:
   m_text: Press any key to start
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e018bc535e46f5b4488023bb0a20a4cb, type: 2}
-  m_sharedMaterial: {fileID: 1507111623316122742, guid: e018bc535e46f5b4488023bb0a20a4cb, type: 2}
+  m_sharedMaterial: {fileID: 1507111623316122742, guid: e018bc535e46f5b4488023bb0a20a4cb,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -924,7 +925,8 @@ MonoBehaviour:
     navigate to the killswitch, and jump into it to pull the trigger. Good luck!"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e018bc535e46f5b4488023bb0a20a4cb, type: 2}
-  m_sharedMaterial: {fileID: 1507111623316122742, guid: e018bc535e46f5b4488023bb0a20a4cb, type: 2}
+  m_sharedMaterial: {fileID: 1507111623316122742, guid: e018bc535e46f5b4488023bb0a20a4cb,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1647,13 +1649,16 @@ MonoBehaviour:
   minWidth: 30
   minHeight: 16
   minDepth: 30
-  activationDist2: 100
   updateInterval: 0.5
   minFaceOverlap: 5
   wallThickness: 0.2
   openingSize: {x: 3, y: 3}
-  probCenterOpening: 0.5
   placeGranularity: 10
+  wallLayerMask:
+    serializedVersion: 2
+    m_Bits: 1024
+  probCenterOpening: 0.5
+  maxYOffsetCentralOpening: 500
   rampLength: 8
   minRampHeight: 0.5
   ladderExtraHeight: 1
@@ -1663,6 +1668,7 @@ MonoBehaviour:
   laserHeight: 1
   maxLaserHeight: 4
   stillLasersPerAxis: 2
+  movingLasersPerAxis: 1
   centralLasers: 30
   centralLaserRadius: 0.5
   platformSize: {x: 15, y: 0.5, z: 15}
@@ -1672,7 +1678,9 @@ MonoBehaviour:
   turnIncrease: 2
   turretLen: 2
   standLen: 2
+  numTurrets: 3
   seed: 67
+  fixedSeed: 0
   generationFrameBudgetMs: 4
   rampMaterial: {fileID: 2100000, guid: b70caa13711735c41ae8cf8042a0bdea, type: 2}
   doorMaterial: {fileID: 2100000, guid: dc0f4151d18ddca45a93f839542ee6a8, type: 2}
@@ -1702,21 +1710,6 @@ MonoBehaviour:
     type: 3}
   ladderPrefab: {fileID: 5120753312326822432, guid: 63c3c9071b66a43de9e8b361cf601cb4,
     type: 3}
---- !u!114 &1150894254
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1150894251}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e5e2a6394d654295b68c722cdda16881, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  centralRoomTrack: {fileID: 8300000, guid: b860f8584e9e5f946bcc1a8964f9f9cf, type: 3}
-  fadeSeconds: 1.5
-  centralRoomVolume: 0.35
 --- !u!4 &1150894253
 Transform:
   m_ObjectHideFlags: 0
@@ -1733,6 +1726,21 @@ Transform:
   - {fileID: 1079459266}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1150894254
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1150894251}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5e2a6394d654295b68c722cdda16881, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  centralRoomTrack: {fileID: 8300000, guid: b860f8584e9e5f946bcc1a8964f9f9cf, type: 3}
+  fadeSeconds: 1.5
+  centralRoomVolume: 0.35
 --- !u!1001 &1686764093
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2453,7 +2461,8 @@ MonoBehaviour:
   m_text: Epsilon Tau's Datacenter
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e018bc535e46f5b4488023bb0a20a4cb, type: 2}
-  m_sharedMaterial: {fileID: 1507111623316122742, guid: e018bc535e46f5b4488023bb0a20a4cb, type: 2}
+  m_sharedMaterial: {fileID: 1507111623316122742, guid: e018bc535e46f5b4488023bb0a20a4cb,
+    type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

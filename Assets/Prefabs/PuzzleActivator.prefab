@@ -101,6 +101,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   graphPuzzlePrefab: {fileID: 906034452873904565, guid: 3a9e51ee4d1815a4bbdc15f1ff57891d,
     type: 3}
+  practicePuzzle: 0
+  restrictPracticePuzzleType: 0
+  practicePuzzleType: 0
   turrets: []
   solved: 0
 --- !u!1001 &1451805733505434020
