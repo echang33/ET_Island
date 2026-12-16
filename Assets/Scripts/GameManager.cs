@@ -27,7 +27,6 @@ public class GameManager : MonoBehaviour
 
     [Header("Lives")]
     public HeartUI heartUI;
-    public int maxLives = 3;
     private int lives;
     private float startingHealth;
 
@@ -78,7 +77,7 @@ public class GameManager : MonoBehaviour
         CaptureControlStates();
         SetControls(false);
 
-        lives = maxLives;
+        lives = GameSettings.StartingLives;
         startingHealth = playerLife.amount;
 
         if (deathText != null)

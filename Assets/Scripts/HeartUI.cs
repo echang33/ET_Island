@@ -1,17 +1,35 @@
 /*
  * HeartUI.cs
  * Team members: Ethan Chang, Ryan Wu, Steven Tan
- * Purpose: Displays remaining lives by graying out heart images when a life is lost.
+ * Purpose: Dynamically displays remaining lives
+ * based on the selected difficulty.
  */
 
 using UnityEngine;
 using UnityEngine.UI;
-using System.Collections;
 
 public class HeartUI : MonoBehaviour
 {
+    public Image heartPrefab;
+    public Transform heartContainer;
+
     public Image[] hearts;
-    public int lives = 3;
+    public int lives;
+
+    private void Awake()
+    {
+        lives = GameSettings.StartingLives;
+
+        hearts = new Image[lives];
+
+        for (int i = 0; i < lives; i++)
+        {
+            hearts[i] = Instantiate(
+                heartPrefab, heartContainer);
+
+            hearts[i].color = Color.white;
+        }
+    }
 
     public void LoseHeart()
     {
@@ -19,7 +37,6 @@ public class HeartUI : MonoBehaviour
 
         lives--;
 
-        // Gray out the lost heart
         hearts[lives].color = Color.gray;
     }
 }

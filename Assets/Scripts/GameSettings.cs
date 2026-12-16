@@ -44,4 +44,28 @@ public static class GameSettings
             PlayerPrefs.Save();
         }
     }
+
+    public static int StartingLives
+    {
+        get
+        {
+            switch (Difficulty)
+            {
+                case Difficulty.Easy:
+                    return 5;
+
+                case Difficulty.Normal:
+                    return 3;
+
+                case Difficulty.Hard:
+                    return 2;
+
+                case Difficulty.AI:
+                    return 1;
+
+                default:
+                    return 3;
+            }
+        }
+    }
 }
