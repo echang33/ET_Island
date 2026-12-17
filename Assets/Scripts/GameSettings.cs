@@ -1,3 +1,9 @@
+/*
+ * GameSettings.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
+ * Purpose: Stores persistent difficulty and seed settings and provides difficulty-specific starting lives and labels.
+ */
+
 using UnityEngine;
 
 public enum Difficulty

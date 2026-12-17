@@ -1,3 +1,9 @@
+/*
+ * DifficultyButton.cs
+ * Team members: Ethan Chang, Ryan Wu, Steven Tan
+ * Purpose: Cycles the selected difficulty and updates its label in the settings menu.
+ */
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
