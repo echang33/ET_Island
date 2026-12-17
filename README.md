@@ -328,7 +328,8 @@ Part 4 builds on the previous checkpoint's movement, sound, UI, and puzzle syste
 * Death turns off super mode for all turrets, including those in distant inactive rooms. Turrets already disabled by completed puzzles remain disabled.
 * After a puzzle closes, the player must leave its activation area before it can be triggered again. Completed main-level puzzles remain solved, while tutorial puzzles can be repeated.
 
-<img src="./Screenshots/HoldQ.png" alt="Red central-room entrance highlights visible through walls while holding Q" width="500">
+<img src="./Screenshots
+/HoldQ.png" alt="Red central-room entrance highlights visible through walls while holding Q" width="500">
 
 
 **Audio, UI, and Loading**
@@ -389,12 +390,12 @@ Difficulty changes both the puzzle challenge and the physical hazards. Larger gr
 | Chance of optional central entrance on an eligible face | 50% | 25% | 25% | 0% |
 | Maximum central entrance top height relative to building midpoint | +500 | +500 | 0 | 0 |
 
-Each hazardous room chooses either the static or moving laser pattern. Lasers can be skipped when there is insufficient placement space. The special entrance on the central bottom face is considered independently of the optional entrance probability, including on AI difficulty, subject to the height check. These values come from [GameSettings.cs](Assets/Scripts/GameSettings.cs), [GraphUI.cs](Assets/Scripts/GraphUI.cs), and [BSPGenerator.cs](Assets/Scripts/BSPGenerator.cs). The heart HUD dynamically instantiates the selected number of hearts and grays out a heart on each death ([HeartUI.cs](Assets/Scripts/HeartUI.cs)).
+Each hazardous room chooses either the static or moving laser pattern. Lasers can be skipped when there is insufficient placement space. The special entrance on the central bottom face is considered independently of the optional entrance probability, including on AI difficulty, subject to the height check. The heart UI dynamically instantiates the selected number of hearts and grays out a heart on each death.
 
-Other final changes include font adjustments and a correction to central-room ladder generation. The existing captures below show the completed labyrinth, objective, and gameplay from the late development stage. They predate the latest Settings and timer interface changes.
+Other final changes include font adjustments and a correction to central-room ladder generation. The existing captures below show the settings page (for configuring seed / difficulty) and gameplay from the late development stage. 
 
-<img src="./Screenshots/HoldQ.png" alt="Generated labyrinth with highlighted central-room entrances" width="500">
 <img src="./Screenshots/FinalLevelKillswitch.png" alt="Final chamber with the glowing killswitch and platforming route" width="500">
+<img src="./Screenshots/settings.png" alt="Difficulty settings" width="500">
 
 Recorded development gameplay samples from the repository: [Puzzle interaction](Screenshots/PuzzleGameplay.mov), [Entering the final chamber](Screenshots/EnterFinalGameplay.mov), and [Killswitch victory sequence](Screenshots/KillswitchCutscene.mov).
 
