@@ -85,7 +85,7 @@ public class GraphUI : MonoBehaviour {
             case Difficulty.Easy:
                 numNodes = 5;
                 edgeDensity = 0.6f;
-                puzzleTimeSeconds = 15f;
+                puzzleTimeSeconds = 20f;
                 break;
 
             case Difficulty.Normal:

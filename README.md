@@ -366,7 +366,7 @@ Difficulty changes both the puzzle challenge and the physical hazards. Larger gr
 | Starting lives | 5 | 3 | 2 | 1 |
 | Puzzle vertices | 5 | 6 | 7 | 10 |
 | Edge probability | 60% | 50% | 50% | 60% |
-| Puzzle time | 15 s | 20 s | 20 s | 25 s |
+| Puzzle time | 20 s | 20 s | 20 s | 25 s |
 | Turrets per hazardous room (target) | 3 | 4 | 6 | 8 |
 | Static lasers per axis (target) | 2 | 3 | 3 | 4 |
 | Moving lasers per axis (target) | 1 | 2 | 2 | 3 |
