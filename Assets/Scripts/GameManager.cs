@@ -27,6 +27,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Lives")]
     public HeartUI heartUI;
+    [SerializeField] private TMP_Text difficultyText;
     private int lives;
     private float startingHealth;
 
@@ -79,6 +80,12 @@ public class GameManager : MonoBehaviour
 
         lives = GameSettings.StartingLives;
         startingHealth = playerLife.amount;
+
+        if (difficultyText != null)
+        {
+            difficultyText.text = GameSettings.DifficultyLabel;
+            difficultyText.outlineWidth = 0.2f;
+        }
 
         if (deathText != null)
             deathText.gameObject.SetActive(false);

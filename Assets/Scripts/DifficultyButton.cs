@@ -26,19 +26,6 @@ public class DifficultyButton : MonoBehaviour {
     }
 
     private void UpdateDisplay() {
-        switch (GameSettings.Difficulty) {
-            case Difficulty.Easy:
-                displayText.text = "Difficulty: Noob";
-                break;
-            case Difficulty.Normal:
-                displayText.text = "Difficulty: Pro";
-                break;
-            case Difficulty.Hard:
-                displayText.text = "Difficulty: Hacker";
-                break;
-            case Difficulty.AI:
-                displayText.text = "Difficulty: AI";
-                break;
-        }
+        displayText.text = GameSettings.DifficultyLabel;
     }
 }

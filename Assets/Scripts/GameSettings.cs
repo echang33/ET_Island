@@ -25,6 +25,14 @@ public static class GameSettings
         }
     }
 
+    public static string DifficultyLabel => Difficulty switch
+    {
+        Difficulty.Easy => "Difficulty: Noob",
+        Difficulty.Hard => "Difficulty: Hacker",
+        Difficulty.AI => "Difficulty: AI",
+        _ => "Difficulty: Pro"
+    };
+
     public static bool UseFixedSeed
     {
         get => PlayerPrefs.GetInt(UseFixedSeedKey, 0) == 1;
