@@ -28,7 +28,7 @@ The game combines parkour, exploration, and timed puzzles in a three-dimensional
 
 ## Genre
 
-Third-person puzzle-adventure, 3D platformer, and science-fiction action/stealth game with procedural exploration.
+Adventure, Puzzle, 3D platformer. 
 
 ## Inspiration
 
