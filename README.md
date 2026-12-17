@@ -2,6 +2,9 @@
 
 Final game design document | Fall 2026 | 3D Game Design
 
+[Watch Official Trailer](https://www.youtube.com/watch?v=ajw60VRaLHU)
+
+
 ## Demo
 
 [![Watch the gameplay demo](https://img.youtube.com/vi/9sSsqQzsNk8/0.jpg)](https://youtu.be/9sSsqQzsNk8)
