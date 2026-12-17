@@ -2,6 +2,9 @@
 
 Final game design document | Fall 2026 | 3D Game Design
 
+[Watch Official Trailer](https://www.youtube.com/watch?v=ajw60VRaLHU)
+
+
 ## Demo
 
 [![Watch the gameplay demo](https://img.youtube.com/vi/9sSsqQzsNk8/0.jpg)](https://youtu.be/9sSsqQzsNk8)
@@ -22,13 +25,13 @@ The itch.io project page contains a WebGL build for playing in the browser. The 
 
 ## Game Summary
 
-In *Killswitch*, you play as a disgruntled computer scientist named Chi Poh-Le who was laid off from his SWE job over a decade ago due to AI. In fact, the entire world population is effectively unemployed, and AI controls the world. The main culprit is Epsilon Tau, the supreme AGI system that is currently expanding its network by building data centers on remote islands in the Pacific Ocean. Deciding enough is enough, you (Chi Poh-Le) travel to the Pacific with the goal of stopping Epsilon Tau. *Years of research has revealed that one data center, in particular, holds the emergency killswitch to shut down Epsilon Tau.* You must infiltrate the data centers, reach the central control room, and pull the kill switch. But the task will not be easy. Epsilon Tau has constructed the data centers to be a complex labyrinth of fortified rooms with traps, difficult terrain, and many safeguards to prevent human infiltrators.
+In *Killswitch*, you play as a disgruntled computer scientist named Chi Poh-Le who was laid off from his SWE job over a decade ago due to AI. In fact, the entire world population is effectively unemployed, and AI controls the world. The main culprit is Epsilon Tau, the supreme AGI system that is currently expanding its network by building data centers on remote islands in the Pacific Ocean. Deciding enough is enough, you (Chi Poh-Le) travel to the Pacific with the goal of stopping Epsilon Tau. *Years of research has revealed that one data center, in particular, holds the emergency killswitch to shut down Epsilon Tau.* You must infiltrate the data center, reach the central control room, and blow up the kill switch. But the task will not be easy. Epsilon Tau has constructed the data centers to be a complex labyrinth of fortified rooms with traps, difficult terrain, and many safeguards to prevent human infiltrators.
 
-The game combines third-person platforming, evasion, exploration, and timed graph puzzles in a three-dimensional, procedurally generated labyrinth. Players climb between rooms, dodge lasers and automated turrets, and solve security challenges that act as reverse CAPTCHAs, proving they can think like a machine. Solving a room opens its doors and disables its turrets. The player must find an entrance to the enormous central chamber, ascend its spiral platforms, and reach the glowing killswitch before running out of lives.
+The game combines parkour, exploration, and timed puzzles in a three-dimensional, procedurally generated labyrinth. Players must climb between rooms, dodge lasers and automated turrets, and solve security challenges that act as "reverse CAPTCHAs" to find their way to the central room. Completing a room's puzzle opens its doors and disables its turrets. Once in the central room, Chi Poh-Le must perform parkour to reach the glowing killswitch -- all before running out of lives.
 
 ## Genre
 
-Third-person puzzle-adventure, 3D platformer, and science-fiction action/stealth game with procedural exploration.
+Adventure, Puzzle, 3D platformer. 
 
 ## Inspiration
 
