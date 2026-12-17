@@ -2,6 +2,18 @@
 
 Final game design document | Fall 2026 | 3D Game Design
 
+## Demo
+
+[![Watch the gameplay demo](https://img.youtube.com/vi/9sSsqQzsNk8/0.jpg)](https://youtu.be/9sSsqQzsNk8)
+
+[Watch the gameplay demo on YouTube](https://youtu.be/9sSsqQzsNk8).
+
+## Download
+
+[Play Killswitch: The Dawn of AI on itch.io](https://echang33.itch.io/killswitch-the-dawn-of-ai).
+
+The itch.io project page contains a WebGL build for playing in the browser. The [testing instructions](#instructions-for-testing-the-project) below also describe how to run the Unity project locally.
+
 ## Team Members
 
 - Ethan Chang — [echang33](https://github.com/echang33)
@@ -552,3 +564,36 @@ For a standalone build, use File > Build Settings and keep OpeningScene first, w
 | Pause and audio | Open the pause menu during normal play, check Controls, Resume and Restart. Listen for sprint/jump sounds, laser buzz, firing, puzzle feedback, and the change to boss music in the central chamber. |
 
 For Inspector-based procedural-generation testing, refer to the [How to generate a level](#how-to-generate-a-level) guide above. The built-in Settings menu, Restart action, and direct scene Play mode provide the development entry points. The generator is invoked automatically on level load.
+
+## Future Work
+
+- Improve procedural generation by validating that the room graph remains connected, checking full 3D obstacle volumes, and ensuring that a traversable route to the killswitch exists for each seed. Expand testing across seeds and difficulty settings.
+- Add room archetypes with different parkour layouts, server-room props, and security challenges to increase the variety of exploration.
+- Introduce additional reverse-CAPTCHA puzzle types, including arithmetic and factorization challenges, and extend the graph puzzle tutorial. Strengthen answer validation to reject repeated vertex IDs in path puzzles.
+- Expand player movement with crouching and additional stealth options, and animate the opening of security doors to reinforce successful puzzle completion.
+- Continue balancing turret speed, laser patterns, puzzle timers, and difficulty tiers. Further optimize procedural generation and rendering for lower-performance computers and WebGL.
+
+## Member Contributions
+
+### Ethan Chang ([echang33](https://github.com/echang33))
+
+- Implemented the initial third-person player movement, jumping, test level, laser damage and turret mechanics, followed by sprint stamina, air momentum, moving lasers, and the tutorial obstacle course.
+- Developed visual effects, lighting, post-processing, death effects, and gameplay feedback, and integrated the opening narration, music, puzzle sounds, and loading screen.
+- Implemented and refined respawning, turret super mode, tutorial puzzle interactions, difficulty HUD, and build compatibility fixes. Contributed to the game concept, documentation, and final testing and polish.
+
+### Ryan Wu ([wucru365](https://github.com/wucru365))
+
+- Integrated character, turret, and data center assets, and implemented the character's walking, jumping, and sprint animations and their transitions.
+- Added turret muzzle flashes and sound effects, laser and death audio, the lives HUD, and the pause and controls menus.
+- Developed the opening and closing monologue interfaces, adjusted fonts and UI scaling, improved menu buttons, and implemented difficulty-dependent dynamic heart counts. Contributed to asset sourcing and documentation.
+
+### Steven Tan ([StevenTan123](https://github.com/StevenTan123))
+
+- Designed and implemented the 3D BSP labyrinth algorithm, room adjacency graph, generated openings and doors, ramps, ladders, wall texture coordinates, placement checks, procedural turrets and lasers, and room activation optimization.
+- Implemented graph puzzles, generation and answer validation for maximum clique, Hamiltonian path, and minimum vertex cover, and connected puzzle outcomes to room progression.
+- Improved the Cinemachine camera and slope traversal, developed the central chamber and spiral platforms, added entrance highlights, and created the killswitch victory sequence and final explosion cutscene.
+- Implemented difficulty settings, timed puzzles, fixed/random seed configuration, and final ladder fixes. Contributed development screenshots, gameplay clips, and procedural-generation documentation.
+
+### Collaborative development
+
+We developed the game around a shared design document and incremental course milestones. We divided the implementation across player mechanics and effects, asset and interface integration, and procedural generation and puzzles, then integrated those systems into the same GitHub Unity project. We used feature branches, pull requests, and merges to combine our work, including the enemy AI, visual effects, and procedural generation. All three members contributed to the README, integrated and refined gameplay systems as the project evolved, and helped bring the tutorial, main level, menus, and ending together into a complete game loop.
