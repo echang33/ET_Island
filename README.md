@@ -238,10 +238,6 @@ Muzzle flash demo: https://github.com/user-attachments/assets/e1ef4e41-37aa-485d
 <img src="./Screenshots/central_room.png" alt="central room" width="500">
 <img src="./Screenshots/procedural_slopes.png" alt="slopes" width="500">
 
-**Labyrinth Room Loading**
-- Since the generated Labryinth can be very large, to optimize the game, selective room loading was implemented. By default, only the room the player is currently in and neighboring rooms are loaded in. Additionally, walls and obstacles exposed to the central room are always loaded in because they can be visible from anywhere in the large central room.
-- Each frame, the player's location is checked. If the player left the room it was in the previous frame, the game deloads all rooms that are no longer neighbors of the new room and loads in any new neighboring rooms. This check is very fast and greatly improved the efficiency of the game.
-
 **Post-processing Effects**
 - Post-processing effects were also added. Currently, we just added a bloom filter and vignette effects. The bloom filter makes the central killswitch light look more mysterious since it gives it a glow effect.
 - A motion blur effect was added, it is triggered when sprinting.
@@ -299,6 +295,10 @@ Part 4 builds on the previous checkpoint's movement, sound, UI, and puzzle syste
 * The central killswitch room is procedurally generated too. Platforms form a rising square spiral toward the killswitch, while long laser beams span the central space. Platform size, spacing, height changes, and laser counts are configurable.
 * Additional ladders connect adjacent areas with large height differences around the central room. A ladder also connects the approach to the spiral platform route.
 * Gameplay objects in distant rooms are disabled until the player approaches. Cleared doors and disabled turrets retain their state when rooms are reactivated.
+
+**Labyrinth Room Loading**
+- Since the generated Labryinth can be very large, to optimize the game, selective room loading was implemented. By default, only the room the player is currently in and neighboring rooms are loaded in. Additionally, walls and obstacles exposed to the central room are always loaded in because they can be visible from anywhere in the large central room.
+- Each frame, the player's location is checked. If the player left the room it was in the previous frame, the game deloads all rooms that are no longer neighbors of the new room and loads in any new neighboring rooms. This check is very fast and greatly improved the efficiency of the game.
 
 <img src="./Screenshots/ExampleLevel.png" alt="Generated room with turrets, lasers, a puzzle stand, ramps, and ladders" width="500">
 <img src="./Screenshots/FinalLevel.png" alt="Central-room spiral platforms and laser beams leading toward the killswitch" width="500">
@@ -526,21 +526,6 @@ For a standalone build, use File > Build Settings and keep OpeningScene first, w
 | Hold Q | Highlight entrances to the central chamber |
 | Enter in a puzzle | Submit comma-separated vertex numbers |
 | Esc / M | Open or close the pause menu |
-
-### Suggested testing sequence
-
-| Test | Steps and expected behavior |
-| --- | --- |
-| Tutorial and controls | Choose Tutorial, turn around at spawn, and try the three labeled practice stands. Solve each type and try an incorrect answer; practice can be repeated without affecting doors or turret strength. Climb the nearby ladder to the obstacle course and practice jumping and sprinting. |
-| Puzzle input and time limit | At a stand, submit a malformed value such as abc to verify correction feedback. Use valid comma-separated IDs for a solution, then test a wrong answer and a timeout on unsolved puzzles. The 3D world pauses while the countdown continues during the puzzle. |
-| Room progression | Start Play. Solve the spawn room puzzle to unlock its doors, then enter guarded rooms. Verify that room turrets are disabled on success, projectiles disappear, and lasers remain dangerous. On failure, verify faster/stronger turret behavior in that room. |
-| Reproducible generation | Set Pro, fixed seed 67, and start Play. Note the geometry and nearby hazards. Restart under the same settings and compare the layout. Switch to random generation and restart to see variation. Test additional fixed seeds and report any problematic ones alongside their difficulty. |
-| Difficulty and lives | Cycle Noob, Pro, Hacker, and AI in Settings, starting a new level each time. Verify the lives, graph sizes, countdowns, and hazard/entrance settings against the difficulty table. |
-| Death and restart | Touch a laser, get hit by a turret, or fall below the kill height. If lives remain, verify respawn at the initial spawn with health and stamina restored. Solved rooms stay cleared, and turret super mode resets. Lose the last life and verify Game Over and Restart. |
-| Navigation and victory | Hold Q to identify a central entrance. Solve puzzles and navigate through rooms using ramps and ladders. Enter the cavity, use its exposed surfaces/approach ladders and spiral platforms to reach the glowing orb, and touch the killswitch. Verify the camera sequence, explosion, closing monologue, and replay/quit options. |
-| Pause and audio | Open the pause menu during normal play, check Controls, Resume and Restart. Listen for sprint/jump sounds, laser buzz, firing, puzzle feedback, and the change to boss music in the central chamber. |
-
-For Inspector-based procedural-generation testing, refer to the [How to generate a level](#how-to-generate-a-level) guide above. The built-in Settings menu, Restart action, and direct scene Play mode provide the development entry points. The generator is invoked automatically on level load.
 
 ## Future Work
 
