@@ -20,6 +20,12 @@ public class HeartUI : MonoBehaviour
     {
         lives = GameSettings.StartingLives;
 
+        if (heartPrefab == null || heartContainer == null)
+        {
+            Debug.LogWarning("HeartUI is missing its heart prefab or container.", this);
+            return;
+        }
+
         hearts = new Image[lives];
 
         for (int i = 0; i < lives; i++)
@@ -37,6 +43,7 @@ public class HeartUI : MonoBehaviour
 
         lives--;
 
-        hearts[lives].color = Color.gray;
+        if (hearts != null && lives < hearts.Length && hearts[lives] != null)
+            hearts[lives].color = Color.gray;
     }
 }

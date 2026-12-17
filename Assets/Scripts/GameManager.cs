@@ -198,9 +198,6 @@ public class GameManager : MonoBehaviour
 
         lives--;
 
-        if (heartUI != null)
-            heartUI.LoseHeart();
-
         SetControls(false);
 
         if (lives > 0)
@@ -233,6 +230,10 @@ public class GameManager : MonoBehaviour
                 EventSystem.current.SetSelectedGameObject(
                     gameOverRestartButton.gameObject);
         }
+
+        // Finish the gameplay transition before updating the optional HUD.
+        if (heartUI != null)
+            heartUI.LoseHeart();
     }
 
     public void CompleteTutorial()
